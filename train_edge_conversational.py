@@ -73,6 +73,11 @@ def _save_edge_checkpoint(model: EdgeHVN, save_path: str, global_step: int = 0):
         first_block = model.shared_block.block
     elif hasattr(model, 'blocks') and len(model.blocks) > 0:
         first_block = model.blocks[0]
+        # #155: under per-type sharing each entry is a SharedBlockRef wrapper
+        # holding the real block. n_heads and the other architecture fields live
+        # on the block, and getattr(wrapper, 'n_heads', 4) would silently record
+        # 4 -- a checkpoint that rebuilds as a different model with no error.
+        first_block = getattr(first_block, 'block', first_block)
     else:
         first_block = None
 
@@ -120,17 +125,28 @@ RESUME_STATE_FILENAME = "resume_state.pt"
 
 
 def _save_resume_state(checkpoint_dir: str, global_step: int, optimizer,
-                       bcd_scheduler=None) -> None:
-    """Persist optimizer + BCD-cycle state so a restart continues rather than restarts.
+                       bcd_scheduler=None, lr_scheduler=None) -> None:
+    """Persist optimizer + BCD-cycle + LR-schedule state so a restart continues.
 
     Written atomically (temp file + os.replace) because this file is overwritten in
     place — a crash mid-write would otherwise corrupt the only copy, and surviving
     crashes is the entire point of it.
+
+    ``lr_scheduler`` state is saved as of #165. Without it the resume path
+    reconstructed the schedule by replaying ``scheduler.step()``, which anchored
+    the cosine on the LR that ``optimizer.load_state_dict`` had just restored —
+    the already-decayed value — so the entire cosine curve was applied again on
+    every resume. It compounded multiplicatively: two resumes in the 48M code run
+    left the LR at 41% of intended by step 20000, and the training curve showed
+    nothing. Saving the scheduler's own ``last_epoch`` removes the replay
+    entirely.
     """
     state = {
         "global_step": global_step,
         "optimizer_state_dict": optimizer.state_dict(),
         "bcd_state_dict": bcd_scheduler.state_dict() if bcd_scheduler is not None else None,
+        "sched_state_dict": (lr_scheduler.state_dict()
+                             if lr_scheduler is not None else None),
     }
     path = os.path.join(checkpoint_dir, RESUME_STATE_FILENAME)
     tmp = path + ".tmp"
@@ -573,6 +589,9 @@ def _download_oasst(cache_dir: str) -> str:
     return out_path
 
 
+from hvn.vocab import GPT2_EOS_ID, resolve_eos_id  # noqa: E402
+
+
 def _tokenizer_signature(tokenizer) -> str:
     """A short, stable identity for whichever tokenizer produced a .bin.
 
@@ -581,10 +600,75 @@ def _tokenizer_signature(tokenizer) -> str:
     would churn on cosmetic retrains.
     """
     name = getattr(tokenizer, "name_or_path", None) or type(tokenizer).__name__
+    # Normalise path separators before comparing. `name_or_path` is a filesystem
+    # path for a local tokenizer, and on Windows the same directory reaches this
+    # function as both "data_cache/tokenizer_32k_fim" and
+    # "data_cache\tokenizer_32k_fim" depending on how it was typed. Comparing the
+    # raw strings then rejects a perfectly valid cache -- observed refusing a
+    # 121M-token FIM tokenization whose ONLY difference was a backslash. The
+    # guard is meant to catch a different vocabulary, not a different way of
+    # spelling the same directory.
+    name = str(name).replace("\\", "/").rstrip("/")
     size = getattr(tokenizer, "vocab_size", None)
     if size is None and hasattr(tokenizer, "get_vocab_size"):
         size = tokenizer.get_vocab_size()
     return f"{name}/{size}"
+
+
+def _fim_signature(fim: dict | None) -> str:
+    """Cache-signature fragment for the FIM configuration (#136).
+
+    Returns "" when FIM is off, so every pre-#136 .bin keeps its existing
+    signature and is not needlessly invalidated. When FIM is on the fragment is
+    appended, which means a cache built WITHOUT the transform can never be
+    silently reused for a FIM run -- the same failure #139 closed for the
+    tokenizer, in the same place, for the same reason: the ids look perfectly
+    valid, they are just the wrong data.
+    """
+    if not fim:
+        return ""
+    # ``v2`` is the gap-density fix (#164): short, mostly line-aligned middles,
+    # one gap per ~2000-character unit instead of one per document. A v1 cache
+    # has the SAME rate/spm/seed and is silently the old shape -- the very
+    # substitution this signature exists to prevent -- so the version is part of
+    # the key, and must be bumped by anything that changes the transform.
+    from hvn.fim import FIM_TRANSFORM_VERSION
+    return (f"|fim{fim.get('rate', 0.5)}"
+            f"-spm{fim.get('spm_rate', 0.5)}"
+            f"-seed{fim.get('seed', 0)}"
+            f"-{FIM_TRANSFORM_VERSION}")
+
+
+def _fim_blockwise(text: str, fim: dict, rng) -> str:
+    """Apply FIM per DOCUMENT within a block of concatenated documents.
+
+    Documents are separated by the corpus separator (``<|endoftext|>``). The
+    transform is meaningless applied to a 4 MB slab of many files -- it would
+    teach the model to relocate whole files, not to fill a gap in one.
+
+    Each document is further cut into ~2000-character UNITS, each gapped
+    independently (#164). One gap per file gave one jump-back token per ~4,800
+    corpus tokens, too sparse for the model to learn from -- see
+    ``hvn.fim.split_document``. Units are joined with the plain separator so the
+    byte content of the corpus is unchanged; only where the gaps fall differs.
+    """
+    from hvn.fim import apply_fim, iter_fim_units
+    sep = fim.get("separator", "<|endoftext|>")
+    parts = text.split(sep)
+    out = []
+    for part in parts:
+        if not part:
+            out.append(part)
+            continue
+        units = []
+        for unit in iter_fim_units(part, rng):
+            if rng.random() < fim.get("rate", 0.5):
+                units.append(apply_fim(
+                    unit, rng, spm=rng.random() < fim.get("spm_rate", 0.5)))
+            else:
+                units.append(unit)
+        out.append("".join(units))
+    return sep.join(out)
 
 
 def _encode_parallel(tokenizer, text: str, n_chunks: int) -> list:
@@ -636,6 +720,7 @@ def _tokenize_text_to_bin(
     max_bytes: int | None = None,
     block_chars: int = 4_000_000,
     encode_workers: int | None = None,
+    fim: dict | None = None,
 ) -> int:
     """Stream-tokenize a UTF-8 text file into an on-disk uint16 .bin of token ids.
 
@@ -655,7 +740,24 @@ def _tokenize_text_to_bin(
     # model, or worse, on ids that are merely WRONG rather than out of range.
     # A sidecar records the tokenizer's identity, and a mismatch refuses to
     # proceed rather than guessing which one is correct.
-    sig = _tokenizer_signature(tokenizer)
+    # Issue #157: the signature must also identify the SOURCE CORPUS. The bin
+    # name comes from `_bin("code")` -- the literal string "code" -- so pointing
+    # --code-corpus at a different file reused whatever was cached first, in
+    # silence. Observed: a run launched against stack_code.txt (11.20 GB)
+    # announced that path and then loaded a 121,122,231-token cache built the
+    # previous day from a different file -- 4% of the intended data, which at
+    # the planned step count would have been 2.7 passes over it (a memorisation
+    # regime) rather than one pass over fresh tokens. The tokenizer guard below
+    # was already loud about the wrong VOCABULARY; nothing checked the wrong
+    # TEXT. Path plus size plus mtime is enough to catch a swapped or rebuilt
+    # corpus without hashing multiple GB on every start.
+    try:
+        _st = os.stat(text_path)
+        src_sig = (f"|src={os.path.basename(text_path)}"
+                   f":{_st.st_size}:{int(_st.st_mtime)}")
+    except OSError:
+        src_sig = f"|src={os.path.basename(text_path)}"
+    sig = _tokenizer_signature(tokenizer) + _fim_signature(fim) + src_sig
     sig_path = bin_path + ".tokenizer"
     if os.path.exists(bin_path) and os.path.getsize(bin_path) > 0:
         prev = None
@@ -663,11 +765,16 @@ def _tokenize_text_to_bin(
             with open(sig_path, encoding="utf-8") as fh:
                 prev = fh.read().strip()
         if prev is not None and prev != sig:
+            same_tok = prev.split("|src=")[0] == sig.split("|src=")[0]
+            what = ("a DIFFERENT SOURCE CORPUS" if same_tok
+                    else "a different tokenizer/FIM setting")
             raise RuntimeError(
-                f"{bin_path} was tokenized by {prev!r} but this run uses "
-                f"{sig!r}. Reusing it would train on ids from the wrong "
-                f"vocabulary, silently. Delete the .bin (and its .tokenizer "
-                f"sidecar) to re-tokenize, or switch back."
+                f"{bin_path} was built from {prev!r} but this run uses "
+                f"{sig!r} -- {what}. Reusing it would train on the wrong data "
+                f"silently: the run would announce your corpus and then consume "
+                f"whatever was cached first. Delete the .bin (and its "
+                f".tokenizer sidecar) to re-tokenize, or point at the corpus "
+                f"that produced the cache."
             )
         if prev is None:
             # Pre-#139 cache with no sidecar. It can only be GPT-2 — that is the
@@ -675,9 +782,17 @@ def _tokenize_text_to_bin(
             # forcing a needless multi-hour re-tokenize, but say so.
             print(f"    (unlabelled cache {os.path.basename(bin_path)} assumed "
                   f"GPT-2; writing sidecar)")
+            # Compare only the TOKENIZER part. #164 appended a corpus
+            # fingerprint (|src=name:size:mtime) and a FIM fragment to the
+            # signature; a pre-#139 cache has neither, so comparing the whole
+            # string would reject every legacy cache and force a multi-hour
+            # re-tokenize that this branch exists specifically to avoid. The
+            # fingerprint cannot be checked here in any case -- there is no
+            # record of which corpus produced an unlabelled .bin.
+            tok_part = sig.split("|", 1)[0]
             with open(sig_path, "w", encoding="utf-8") as fh:
-                fh.write("gpt2/50257")
-            if sig != "gpt2/50257":
+                fh.write(sig)
+            if tok_part != "gpt2/50257":
                 raise RuntimeError(
                     f"{bin_path} predates tokenizer tracking and is GPT-2, but "
                     f"this run uses {sig!r}. Delete it to re-tokenize.")
@@ -693,6 +808,17 @@ def _tokenize_text_to_bin(
     bytes_read = 0
     blocks = 0
     t0 = time.time()
+    # FIM is per-DOCUMENT, but blocks are a fixed number of CHARACTERS, so a
+    # document routinely straddles a block boundary. `pending` carries the
+    # trailing partial document into the next block. Without it, the tail of one
+    # file and the head of the next would be transformed as a single document --
+    # teaching the model to fill gaps that span two unrelated files, which is
+    # both wrong and completely invisible in the output.
+    import random as _random
+    fim_rng = _random.Random(fim.get("seed", 0)) if fim else None
+    fim_sep = (fim or {}).get("separator", "<|endoftext|>")
+    pending = ""
+
     with open(text_path, "r", encoding="utf-8", errors="replace") as fin, \
          open(tmp_path, "wb") as fout:
         while True:
@@ -700,8 +826,27 @@ def _tokenize_text_to_bin(
                 break
             block = fin.read(block_chars)
             if not block:
+                if fim and pending:          # final partial document
+                    block = _fim_blockwise(pending, fim, fim_rng)
+                    pending = ""
+                    bytes_read += len(block.encode("utf-8"))
+                    ids = _encode_parallel(tokenizer, block, encode_workers)
+                    np.asarray(ids, dtype=np.uint16).tofile(fout)
+                    total_tokens += len(ids)
                 break
             bytes_read += len(block.encode("utf-8"))
+            if fim:
+                buf = pending + block
+                head, sep_found, tail = buf.rpartition(fim_sep)
+                if sep_found:
+                    # Everything before the LAST separator is whole documents.
+                    pending = tail
+                    block = _fim_blockwise(head, fim, fim_rng) + fim_sep
+                else:
+                    # No separator in the buffer yet -- keep accumulating rather
+                    # than transform a fragment as if it were a document.
+                    pending = buf
+                    continue
             ids = _encode_parallel(tokenizer, block, encode_workers)
             np.asarray(ids, dtype=np.uint16).tofile(fout)
             total_tokens += len(ids)
@@ -800,6 +945,8 @@ class MixedLocalDataset(Dataset):
         max_repeat: int = 3,
         mix: tuple[float, float, float, float] | None = None,
         val_fraction: float = 0.0,
+        code_corpus: str | None = None,
+        fim: dict | None = None,
     ):
         """Build the mixed dataset from on-disk memory-mapped token files.
 
@@ -875,6 +1022,35 @@ class MixedLocalDataset(Dataset):
                   f"(custom tokenizer; GPT-2 caches untouched)")
 
         print("\n  Preparing datasets (tokenize once -> memmap, flat RAM)...")
+
+        # Issue #136: a code model trains on code ALONE, so `code_corpus`
+        # REPLACES the four-source mix rather than becoming a fifth share.
+        # Short-circuiting here matters: falling through would download and
+        # tokenize SlimPajama, OASST and WikiText for a run that uses none of
+        # them -- hours of work whose only effect is to fill the disk.
+        if code_corpus is not None:
+            if not os.path.exists(code_corpus):
+                raise FileNotFoundError(
+                    f"code corpus {code_corpus!r} not found. Build it with "
+                    f"scripts/download_the_stack.py then "
+                    f"scripts/extract_the_stack.py.")
+            print(f"    Code-only corpus: {code_corpus} "
+                  f"({os.path.getsize(code_corpus) / 1024**3:.2f} GB)")
+            if fim:
+                print(f"    FIM: rate={fim.get('rate')} "
+                      f"spm_rate={fim.get('spm_rate')} seed={fim.get('seed')}")
+            else:
+                print("    FIM: OFF")
+            code_bin = _bin("code")
+            _tokenize_text_to_bin(code_corpus, code_bin, enc, fim=fim)
+            self._source_paths = [os.path.abspath(code_bin)]
+            self._source_dtype = np.uint16
+            self.source_names = ["Code"]
+            self.sources = [np.memmap(code_bin, dtype=np.uint16, mode="r")]
+            self.total_tokens = int(len(self.sources[0]))
+            self.mix = (1.0,)
+            self._build_code_index(seq_len, val_fraction)
+            return
 
         # 1. SlimPajama-627B (50%) — language foundation
         lang_path = _download_language_foundation(slimpajama_max_bytes, cache_dir, slimpajama_dir)
@@ -1100,6 +1276,61 @@ class MixedLocalDataset(Dataset):
             f"{names[s]}={counts[s]:,} ({100 * counts[s] / tot:.1f}%)"
             for s in range(len(self.sources))))
 
+    def _build_code_index(self, seq_len: int, val_fraction: float) -> None:
+        """Window index for the single-source code corpus (#136).
+
+        The held-out split is the CONTIGUOUS TAIL of the corpus, not a random
+        sample of windows, and one window is dropped between train and val as a
+        gap. Both choices matter:
+
+        - A random split would put windows from the same source FILE on both
+          sides. Code repeats itself heavily within a file (imports, boilerplate,
+          the same helper called twenty times), so a random split measures
+          memorisation of files the model has already read. That is the shape of
+          the mistake retracted in #132.
+        - Without the gap, the last train window and the first val window share
+          no tokens but sit adjacent, and a model that has seen the train window
+          has effectively seen the val window's immediate context.
+
+        The corpus is written in language order, so the tail is SQL-heavy rather
+        than representative. Recorded as a known limit: this split is for
+        watching the loss curve, not for a language-stratified quality claim.
+        """
+        arr = self.sources[0]
+        n_win = (len(arr) - seq_len - 1) // seq_len + 1 if len(arr) >= seq_len + 1 else 0
+        if n_win <= 0:
+            raise ValueError(
+                f"code corpus has {len(arr):,} tokens, too few for seq_len="
+                f"{seq_len}")
+        starts = np.arange(n_win, dtype=np.int64) * seq_len
+
+        n_val = int(n_win * val_fraction)
+        if n_val > 0 and n_win - n_val - 1 > 0:
+            train_starts = starts[: n_win - n_val - 1]   # -1 = the gap window
+            val_starts = starts[n_win - n_val:]
+        else:
+            train_starts = starts
+            val_starts = np.zeros(0, dtype=np.int64)
+
+        perm = np.random.RandomState(42).permutation(len(train_starts))
+        self.starts = train_starts[perm]
+        self.src_ids = np.zeros(len(self.starts), dtype=np.uint8)
+
+        if len(val_starts):
+            vperm = np.random.RandomState(1234).permutation(len(val_starts))
+            self.val_starts = val_starts[vperm]
+            self.val_src_ids = np.zeros(len(self.val_starts), dtype=np.uint8)
+        else:
+            self.val_starts = np.zeros(0, dtype=np.int64)
+            self.val_src_ids = np.zeros(0, dtype=np.uint8)
+
+        self.total_chunks = len(self.starts)
+        print()
+        print(f"    Code dataset: {len(self.starts):,} train windows "
+              f"({len(self.val_starts):,} held-out), seq_len={seq_len}, "
+              f"{self.total_tokens:,} tokens "
+              f"({self.total_tokens / 1e9:.2f}B)")
+
     def val_dataset(self) -> "_WindowDataset":
         """Return a Dataset over the held-out validation windows (token-disjoint
         from train), sharing the same memory-mapped sources."""
@@ -1170,6 +1401,35 @@ class WikiText103LocalDataset(Dataset):
         return x, y
 
 
+def _check_fim_tokenizer(tokenizer) -> None:
+    """Refuse --fim unless the tokenizer carries the sentinels as single tokens.
+
+    Without them each sentinel encodes to EIGHT tokens. Training would proceed
+    perfectly happily -- no error, a normal-looking loss curve -- while every FIM
+    document carried 24 tokens of overhead and the model tried to learn that a
+    particular 8-token sequence is structural punctuation. The failure is only
+    visible days later as a model that is oddly bad at completion.
+
+    Returns None so the caller can use it inline; raises on failure.
+    """
+    from hvn.fim import FIM_TOKENS
+    bad = []
+    for t in FIM_TOKENS:
+        try:
+            n = len(tokenizer.encode(t))
+        except Exception:                      # pragma: no cover - defensive
+            n = -1
+        if n != 1:
+            bad.append(f"{t} -> {n} tokens")
+    if bad:
+        raise SystemExit(
+            "--fim requires a tokenizer with the FIM sentinels as single "
+            "tokens, but: " + "; ".join(bad) + ".\n"
+            "Build one with: python scripts/build_fim_tokenizer.py\n"
+            "then pass: --tokenizer data_cache/tokenizer_32k_fim")
+    return None
+
+
 def build_dataset_pipeline(
     tokenizer,
     seq_len: int,
@@ -1184,6 +1444,8 @@ def build_dataset_pipeline(
     mix: tuple[float, float, float, float] | None = None,
     slimpajama_token_bytes: int = 500 * 1024**2,
     max_repeat: int = 3,
+    code_corpus: str | None = None,
+    fim: dict | None = None,
 ) -> tuple[DataLoader, "DataLoader | None", dict]:
     """Build the mixed-source train (and held-out val) DataLoaders + stats.
 
@@ -1241,8 +1503,10 @@ def build_dataset_pipeline(
             max_repeat=max_repeat,
             mix=mix,
             val_fraction=val_fraction,
+            code_corpus=code_corpus,
+            fim=fim,
         )
-        stats["source"] = "mixed_local"
+        stats["source"] = "code_only" if code_corpus else "mixed_local"
         stats["total_tokens"] = dataset.total_tokens
         stats["num_samples"] = len(dataset)
         print(f"  Tokens: {stats['total_tokens']}")
@@ -1328,6 +1592,24 @@ def load_tokenizer(spec: str = "gpt2", **kwargs):
     from tokenizers import ByteLevelBPETokenizer
     from transformers import PreTrainedTokenizerFast
 
+    # #136: a directory may also carry tokenizer.json, the fast format, which
+    # is how the FIM sentinels are persisted -- they are ADDED tokens and
+    # cannot be expressed in vocab.json/merges.txt alone (the ByteLevel
+    # pre-tokenizer would split them into bytes before BPE ever saw them).
+    # Preferred when present, so a FIM-trained model always loads the
+    # vocabulary it was trained on.
+    fast_json = os.path.join(spec, "tokenizer.json")
+    if os.path.isfile(fast_json):
+        from tokenizers import Tokenizer as _FastTokenizer
+        tok = PreTrainedTokenizerFast(
+            tokenizer_object=_FastTokenizer.from_file(fast_json),
+            eos_token="<|endoftext|>", bos_token="<|endoftext|>",
+            unk_token="<|endoftext|>", pad_token="<|endoftext|>",
+        )
+        tok.name_or_path = spec
+        tok.model_max_length = 10 ** 9
+        return tok
+
     vocab = os.path.join(spec, "vocab.json")
     merges = os.path.join(spec, "merges.txt")
     if not (os.path.exists(vocab) and os.path.exists(merges)):
@@ -1346,6 +1628,138 @@ def load_tokenizer(spec: str = "gpt2", **kwargs):
     return tok
 
 
+def apply_fast_stack(model, triton_scan: bool = True,
+                     megakernel_scan: bool = False, tf32: bool = True,
+                     compile_model: bool = True, verbose: bool = True):
+    """Put a built model into the execution mode training actually uses (#136).
+
+    **The single implementation of what ``--fast`` means.** ``--fast`` is
+    ``default=True`` on this script, but it was applied inline in ``main()``, so
+    any other caller -- every measurement harness -- silently got an uncompiled,
+    un-Tritonised model and reported throughput no real run would ever see.
+
+    That is not hypothetical. `scripts/size_sweep.py` measured eager and
+    published "#136's config spills at 105% of VRAM and needs 30.6 days". Run
+    properly it fits at 82.6% and needs 9.0 -- a 3.4x error, in a number that was
+    about to size a 9-day training run. The retraction is in docs/state.md.
+
+    Note this canNOT be folded into ``build_model_and_config``: ``torch.compile``
+    must be applied AFTER checkpoint resume, so that loading sees a plain module
+    and ``_save_edge_checkpoint`` unwraps a known shape. Construction and
+    execution mode are genuinely separate steps; the fix is to have one function
+    for the second, not to merge it into the first.
+
+    Returns the model -- possibly wrapped in an OptimizedModule, so call it after
+    resume and before the training loop.
+    """
+    if tf32:
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
+
+    def _blocks(m):
+        if getattr(m, "blocks", None) is not None:
+            return m.blocks
+        if getattr(m, "shared_block", None) is not None:
+            return [m.shared_block.block]
+        return []
+
+    if triton_scan:
+        n = 0
+        for blk in _blocks(model):
+            if hasattr(blk, "use_triton_scan"):
+                blk.use_triton_scan = True
+                n += 1
+        if verbose:
+            print(f"\n  Fused Triton scan enabled on {n} DeltaNet block(s) (#83).")
+
+    if megakernel_scan and triton_scan:
+        n = 0
+        for blk in _blocks(model):
+            if hasattr(blk, "use_megakernel_scan"):
+                blk.use_megakernel_scan = True
+                n += 1
+        if verbose:
+            print(f"\n  Design B blockwise-recompute backward enabled on {n} "
+                  f"DeltaNet block(s) (#96) -- ~1.05x faster step under --fast.")
+    elif megakernel_scan and not triton_scan and verbose:
+        print("\n  WARNING: megakernel_scan requires triton_scan; ignoring "
+              "(the sequential forward must already be the scan).")
+
+    if compile_model:
+        # Issue #158: torch.compile is a NET LOSS on this architecture. Measured
+        # in the REAL training loop (seq 4096, grad_accum 8, grad-checkpoint on):
+        #
+        #     eager + triton scan + megakernel   8.66 s/step   GPU 98%
+        #     per-block compile + those kernels 20.72 s/step   GPU 35%
+        #     per-block compile, kernels OFF    21.42 s/step   GPU 36%
+        #
+        # 2.4x SLOWER, and removing the fused kernels does not help -- so it is
+        # not the graph-break interaction #129 documented, it is compile itself.
+        # The GPU signature is the tell: 36% mean but 96% MAX, i.e. it bursts to
+        # full and then stalls. That is a gap BETWEEN kernels, not slow kernels.
+        # Unverified hypothesis: recomputation under `--grad-checkpoint` forces a
+        # sync per checkpointed segment, which at 16 blocks x 8 micro-batches is
+        # 128 stalls per step -- invisible at 1 micro-batch, dominant at 8.
+        #
+        # A 4-step, 1-micro-batch microbenchmark said per-block compile was
+        # +18%. It measured a shape training never runs. The real loop inverted
+        # it. This comment exists so the microbenchmark is not trusted again.
+        #
+        # Whole-model compile is separately impossible here: Inductor's
+        # `compute_ancestors` is O(N^2) in graph nodes and MemoryErrors at 16
+        # layers (3 reproductions, seq 4096 and 2048, 6.9-9 GB free).
+        #
+        # This is the FOURTH independent time compile has lost on this project:
+        # #129 (megakernel breaks fusion, 2 graph breaks), state.md:558
+        # (--block-coordinate conflict, 6.73 vs 4.41 s/step at 355M), the OOM
+        # above, and this. `--fast` therefore keeps bf16 + TF32 + Triton scan +
+        # megakernel and SKIPS torch.compile.
+        if verbose:
+            print("\n  torch.compile SKIPPED (#158): measured 2.4x slower in "
+                  "the real loop (20.72 vs 8.66 s/step). bf16 + TF32 + Triton "
+                  "scan + megakernel are still on.")
+    return model
+
+
+def check_head_dim(d_model: int, n_heads: int, triton_scan: bool = True) -> None:
+    """Fail NOW if the Triton scan cannot compile for this shape (#136).
+
+    ``hvn/core/deltanet_triton.py`` does ``tl.arange(0, D)`` over the head
+    dimension, and Triton requires that range to be a power of 2. The rule is
+    documented in ``hvn/kernels/hamiltonian_kernel.py:293`` and was enforced
+    nowhere, so a bad shape did not warn -- it raised an InductorError partway
+    into the run, naming ``tl.arange`` and saying nothing about d_model or
+    n_heads. On a 9-day pretrain that is a very expensive way to find out.
+
+    d_model=768 with the common n_heads=8 gives head_dim 96 and dies. It wants
+    12 heads. This turns that into one line at startup.
+    """
+    if not triton_scan:
+        return
+    if n_heads <= 0 or d_model % n_heads != 0:
+        raise ValueError(
+            f"d_model={d_model} is not divisible by n_heads={n_heads}")
+    head_dim = d_model // n_heads
+    if head_dim & (head_dim - 1):
+        # Candidates whose head_dim is a power of 2 in the range the kernel is
+        # happy with, preferring head_dim closest to 64 -- the conventional
+        # choice and the one the #136 sweep measured. Returning a technically
+        # valid but unusual shape (768 -> 6 heads of 128) is worse advice than
+        # returning the standard one.
+        cands = [h for h in range(1, d_model + 1)
+                 if d_model % h == 0
+                 and 16 <= d_model // h <= 128
+                 and not ((d_model // h) & (d_model // h - 1))]
+        cands.sort(key=lambda h: (abs((d_model // h) - 64), h))
+        hint = (f" Try n_heads={cands[0]} (head_dim="
+                f"{d_model // cands[0]})." if cands else "")
+        raise ValueError(
+            f"head_dim = d_model/n_heads = {d_model}/{n_heads} = {head_dim}, "
+            f"which is not a power of 2. The Triton scan kernel does "
+            f"tl.arange(0, {head_dim}) and will fail to compile under --fast."
+            f"{hint}")
+
+
 def build_model_and_config(
     settings: dict,
     tokenizer,
@@ -1357,10 +1771,12 @@ def build_model_and_config(
     attn_window: int | None = None,
     grad_checkpoint: bool = False,
     tie_embeddings: bool = False,
+    shared_weights: bool = False,
     optimizer: str = "muon",
     precision: str = "bf16",
     lr: float = 3e-4,
     vocab_size: int = GPT2_VOCAB_SIZE,
+    eos_token_id: int | None = None,
 ) -> tuple[EdgeHVN, dict]:
     """Build the EdgeHVN model with DeltaNet (or transformer baseline) + config.
 
@@ -1384,6 +1800,10 @@ def build_model_and_config(
     print("\n" + "=" * 70)
     print("STEP 3 — TRAINING CONFIGURATION")
     print("=" * 70)
+
+    # #136: fail here rather than partway into the run. The Triton scan needs a
+    # power-of-2 head_dim and nothing used to check it.
+    check_head_dim(settings["d_model"], settings["n_heads"])
 
     config = {
         "arch": arch,
@@ -1468,6 +1888,17 @@ def build_model_and_config(
         attn_window=attn_window,
         grad_checkpoint=grad_checkpoint,
         tie_embeddings=tie_embeddings,
+        shared_weights=shared_weights,
+        # #139 gave EdgeHVN an eos_token_id and main() has passed one ever since,
+        # but this function never accepted the argument -- so every call through
+        # main() raised TypeError at model construction. It went unnoticed
+        # because every A/B harness since then (ab_vocab_on_code, ab_vocab_mixed,
+        # size_sweep) calls build_model_and_config directly and never reaches
+        # main(). The measurement scripts bypassing main() is exactly why main()
+        # rotted. Resolved rather than defaulted: a 32K model's EOS is 0, and 0
+        # is falsy, so `or` here would silently substitute GPT-2's 50256.
+        eos_token_id=(eos_token_id if eos_token_id is not None
+                      else resolve_eos_id(tokenizer=tokenizer)),
     )
     param_count = sum(p.numel() for p in model.parameters())
     config["param_count"] = param_count
@@ -1682,6 +2113,14 @@ def pre_training_audit(
             print(f"    ✓ n_heads in checkpoint: {ckpt.get('n_heads', 'MISSING')}")
 
             # Rebuild model from checkpoint metadata and verify state_dict loads
+            # Every field the checkpoint records must be replayed here, or the
+            # audit rebuilds a DIFFERENT model and its own check fails.
+            # block_plan/attn_window/tie_embeddings were saved but never passed:
+            # invisible for arch=hvn (block_plan is None there), fatal for the
+            # hybrid, which is the architecture this project actually trains.
+            # The audit could not have passed on a hybrid since block_plan was
+            # added -- and nothing noticed, because the audit only ever ran on
+            # the plain arch.
             rebuilt = EdgeHVN(
                 vocab_size=ckpt["vocab_size"],
                 d_model=ckpt["d_model"],
@@ -1690,6 +2129,16 @@ def pre_training_audit(
                 use_deltanet=ckpt.get("use_deltanet", False),
                 deltanet_conv_kernel=ckpt.get("deltanet_conv_kernel", 4),
                 block_type=ckpt.get("block_type", None),
+                block_plan=ckpt.get("block_plan", None),
+                attn_window=ckpt.get("attn_window", None),
+                tie_embeddings=ckpt.get("tie_embeddings", False),
+                eos_token_id=ckpt.get("eos_token_id", GPT2_EOS_ID),
+                # #155: the fourth field to be forgotten here. A shared model's
+                # parameters live at blocks.N.block.* plus two per-layer scalars,
+                # so rebuilding dense makes load_state_dict report every key as
+                # missing AND unexpected -- the audit failing on its own rebuild
+                # rather than on the model.
+                shared_weights=ckpt.get("shared_weights", False),
             )
             # Apply ternary to rebuilt model (same layers as original) — only if the
             # checkpoint was ternary (fp32 A/B runs skip it).
@@ -1703,6 +2152,28 @@ def pre_training_audit(
             rebuilt = rebuilt.to(device)
             rebuilt.load_state_dict(ckpt["model_state_dict"])
             print(f"    ✓ State dict loads into rebuilt model")
+
+            # #155: a strict load CANNOT verify sharing. A model whose wrappers
+            # each hold their OWN block has identical key names and an identical
+            # state_dict size -- it loads perfectly clean while being a dense
+            # model wearing shared clothing (measured: 184,020 unique params vs
+            # 100,044 correct, both reporting 200,404 in the state dict). The
+            # #117/#164 shape exactly. Counting DISTINCT block objects against
+            # distinct plan types is what actually separates them; the
+            # unique-vs-total parameter inequality is too weak and passes on the
+            # broken model.
+            if ckpt.get("shared_weights", False) and rebuilt.blocks is not None:
+                plan = ckpt.get("block_plan") or []
+                n_types = len(set(plan))
+                n_objs = len({id(getattr(b, "block", b)) for b in rebuilt.blocks})
+                if n_types and n_objs != n_types:
+                    raise AssertionError(
+                        f"shared_weights=True but {n_objs} distinct block objects "
+                        f"exist for {n_types} block type(s) -- sharing did not "
+                        f"engage; this model would train dense while reporting "
+                        f"as shared")
+                print(f"    ✓ Sharing verified: {n_objs} block object(s) for "
+                      f"{n_types} type(s) across {len(plan)} layers")
 
             # Clean up test checkpoint
             os.remove(test_ckpt_path)
@@ -1761,6 +2232,62 @@ def find_latest_checkpoint(checkpoint_dir: str) -> str | None:
     return None
 
 
+def _check_resume_matches_request(requested, ckpt: dict, path: str, args) -> None:
+    """Refuse to resume a checkpoint whose architecture is not what was asked for.
+
+    Resuming replaces the model built from the CLI flags with one rebuilt from
+    the checkpoint. That is correct when continuing the same run and catastrophic
+    otherwise: a stale checkpoint in the default directory silently overrides
+    --d-model, --num-layers, --arch and the vocabulary, and the only visible
+    symptom is a parameter count nobody is reading closely.
+
+    Observed on 2026-08-10: a request for d=896/16L (157M) trained a 28M model
+    resumed from an unrelated 83M-line checkpoint, at step 100 of 120, with no
+    warning. It also silently invalidates the pre-training audit, which ran
+    against the discarded model.
+
+    This is the mirror of #139's tokenizer-cache guard: same failure (stale
+    artifact quietly preferred over the request), same fix (compare and refuse).
+    """
+    def _want(attr, default=None):
+        v = getattr(args, attr, None)
+        return default if v is None else v
+
+    mismatches = []
+    checks = [
+        ("d_model", ckpt.get("d_model"), _want("d_model")),
+        ("num_layers", ckpt.get("num_layers"), _want("num_layers")),
+        ("n_heads", ckpt.get("n_heads"), _want("n_heads")),
+        ("vocab_size", ckpt.get("vocab_size"),
+         getattr(requested, "vocab_size", None)),
+        ("tie_embeddings", bool(ckpt.get("tie_embeddings", False)),
+         bool(_want("tie_embeddings", False))),
+    ]
+    for name, have, want in checks:
+        if want is not None and have is not None and have != want:
+            mismatches.append(f"{name}: checkpoint={have}, requested={want}")
+
+    ckpt_plan = ckpt.get("block_plan")
+    want_hybrid = getattr(args, "arch", None) == "hvn-hybrid"
+    if want_hybrid and not ckpt_plan:
+        mismatches.append("arch: checkpoint is not hybrid, requested hvn-hybrid")
+    if ckpt_plan and not want_hybrid:
+        mismatches.append(f"arch: checkpoint is hybrid, requested "
+                          f"{getattr(args, 'arch', '?')}")
+
+    if mismatches:
+        raise SystemExit(
+            f"\nRefusing to resume: {path}\n"
+            f"  its architecture does not match what this run asked for:\n"
+            + "".join(f"    - {m}\n" for m in mismatches)
+            + "\n  Resuming would silently train the CHECKPOINT's model and "
+              "discard your\n  flags -- and the pre-training audit you just "
+              "passed was run against\n  the model being discarded.\n\n"
+              "  Either point --checkpoint-dir at a fresh directory for this "
+              "run, or\n  delete/move the checkpoint if you meant to start "
+              "over.\n")
+
+
 def load_checkpoint_for_resume(
     checkpoint_path: str,
     device: torch.device,
@@ -1788,6 +2315,11 @@ def load_checkpoint_for_resume(
         tie_embeddings=ckpt.get("tie_embeddings", False),
         eos_token_id=ckpt.get("eos_token_id", 50256),
         grad_checkpoint=ckpt.get("grad_checkpoint", False),
+        # #155: a shared checkpoint rebuilt as dense (or the reverse) loads
+        # with a shape mismatch at best and trains a different architecture at
+        # worst, so it is read back from the checkpoint like every other
+        # structural field rather than taken from the current flags.
+        shared_weights=ckpt.get("shared_weights", False),
     )
 
     # Apply ternary to match the saved model — only if it was ternary. Older
@@ -2049,10 +2581,36 @@ def train(
 
     # --- Cosine LR schedule with warmup ---
     total_steps = max_steps if max_steps is not None else 10_000
-    scheduler = build_cosine_scheduler(optimizer, total_steps, resume_step)
-    if resume_step > 0:
-        print(f"  [resume] cosine schedule continued at step {resume_step}/{total_steps} "
-              f"(lr {optimizer.param_groups[0]['lr']:.3e}), not restarted")
+    sched_sd = resume_state.get("sched_state_dict") if resume_state else None
+    if resume_step > 0 and sched_sd is not None:
+        # #165: restore the schedule's OWN position. optimizer.load_state_dict
+        # above has already put the exact save-time LR back into param_groups,
+        # and last_epoch says where on the cosine that value sits, so the
+        # recursion continues from the right anchor with no replay.
+        scheduler = build_cosine_scheduler(optimizer, total_steps, 0)
+        scheduler.load_state_dict(sched_sd)
+        print(f"  [resume] LR schedule restored at step {resume_step}/{total_steps} "
+              f"(lr {optimizer.param_groups[0]['lr']:.3e}, "
+              f"cosine position {scheduler.last_epoch})")
+    else:
+        if resume_step > 0:
+            # Legacy checkpoint written before #165 -- no saved schedule. Replaying
+            # is only correct from the PEAK LR, so reset the groups first;
+            # otherwise the cosine anchors on the decayed value and is applied
+            # twice (the bug itself). Replay excludes the warmup steps, during
+            # which the original run never advanced the cosine.
+            for pg, base in zip(optimizer.param_groups, base_lrs):
+                pg["lr"] = base
+            replay = max(0, resume_step - warmup_steps + 1)
+            print(f"  [resume] no saved LR schedule (pre-#165 checkpoint) — "
+                  f"rebuilding from peak, replaying {replay} steps")
+        else:
+            replay = 0
+        scheduler = build_cosine_scheduler(optimizer, total_steps, replay)
+        if resume_step > 0:
+            print(f"  [resume] cosine schedule continued at step "
+                  f"{resume_step}/{total_steps} "
+                  f"(lr {optimizer.param_groups[0]['lr']:.3e}), not restarted")
 
     # --- Dynamic phase-aware LR multiplier (Issue #133) ---
     # A GLOBAL multiplier layered on top of the warmup+cosine LR above, chosen
@@ -2352,7 +2910,8 @@ def train(
             if global_step % config["save_every_steps"] == 0:
                 ckpt_path = os.path.join(checkpoint_dir, f"edge_conversational_step{global_step}.pt")
                 _save_edge_checkpoint(model, ckpt_path, global_step=global_step)
-                _save_resume_state(checkpoint_dir, global_step, optimizer, bcd_scheduler)
+                _save_resume_state(checkpoint_dir, global_step, optimizer, bcd_scheduler,
+                       lr_scheduler=scheduler)
                 print(f"  ✓ Checkpoint saved: {ckpt_path}")
 
             loss_accum_t.zero_()
@@ -2360,7 +2919,8 @@ def train(
     # --- Final checkpoint ---
     final_ckpt_path = os.path.join(checkpoint_dir, "edge_conversational.pt")
     _save_edge_checkpoint(model, final_ckpt_path, global_step=global_step)
-    _save_resume_state(checkpoint_dir, global_step, optimizer, bcd_scheduler)
+    _save_resume_state(checkpoint_dir, global_step, optimizer, bcd_scheduler,
+                       lr_scheduler=scheduler)
 
     if dyn_lr is not None:
         dyn_lr.close()
@@ -2431,6 +2991,38 @@ def main():
     parser.add_argument("--fineweb-edu-token-bytes", type=int, default=None,
                         help="Cap on FineWeb-Edu text tokenized, in UTF-8 bytes. Default "
                              "None = use everything that's been downloaded.")
+    # --- Issue #136: code-only pretrain + Fill-in-the-Middle ---
+    parser.add_argument("--code-corpus", type=str, default=None,
+                        help="Path to a code corpus .txt (built by "
+                             "scripts/extract_the_stack.py). REPLACES the "
+                             "four-source mix entirely -- a code model trains on "
+                             "code alone -- so SlimPajama/OASST/WikiText are "
+                             "never downloaded or tokenized for such a run.")
+    parser.add_argument("--fim", action="store_true", default=False,
+                        help="Fill-in-the-Middle (Bavarian et al. 2022). A "
+                             "TRAINING-DATA transform, so it must be chosen "
+                             "before the pretrain -- it cannot be added to a "
+                             "finished model. Requires a tokenizer carrying the "
+                             "three sentinels: build one with "
+                             "scripts/build_fim_tokenizer.py and pass "
+                             "--tokenizer data_cache/tokenizer_32k_fim.")
+    parser.add_argument("--fim-rate", type=float, default=0.9,
+                        help="Fraction of UNITS transformed (a unit is ~1200 "
+                             "characters, not a whole file). Below 1.0 on "
+                             "purpose: the model must still generate forward "
+                             "from a cursor with nothing after it. Raised from "
+                             "0.5 to 0.9 in #164 -- Bavarian et al. report up to "
+                             "0.9 is harmless to left-to-right ability, and at "
+                             "0.5 half the units carried no jump-back at all.")
+    parser.add_argument("--fim-spm-rate", type=float, default=0.5,
+                        help="Fraction of FIM documents using SPM (suffix "
+                             "first) rather than PSM.")
+    parser.add_argument("--fim-seed", type=int, default=0,
+                        help="Seed for cut points. Part of the .bin cache "
+                             "signature, so changing it re-tokenizes rather "
+                             "than silently reusing differently-cut data.")
+    parser.add_argument("--fim-separator", type=str, default="<|endoftext|>",
+                        help="Document separator in the corpus file.")
     parser.add_argument("--pretrain-mix", type=str, default=None,
                         help="Pretrain source mix as 'slim,oasst,wiki,fineweb_edu' fractions "
                              "(e.g. '0.85,0.0,0.15,0.0' = knowledge-heavy mix that DROPS "
@@ -2620,6 +3212,18 @@ def main():
                              "Composes with --block-coordinate (that shrinks optimizer-"
                              "state memory; this shrinks activation memory -- "
                              "independent axes). Default: off.")
+    parser.add_argument("--shared-weights", action="store_true", default=False,
+                        help="ALBERT-style weight sharing: all layers of the same "
+                             "block type reuse ONE block's weights (#155). On a "
+                             "12-layer hybrid this stores 2 blocks instead of 12 "
+                             "-- measured 5.98x fewer body params at d=512. The "
+                             "block plan is preserved: attention layers still "
+                             "share only with attention layers. Each virtual "
+                             "layer keeps its own RoPE offset and residual scale. "
+                             "Sharing costs ~29%% PPL at FIXED width (measured "
+                             "2026-08-02), so it only wins if the saved "
+                             "parameters are spent on a WIDER model -- compare "
+                             "at equal params, never at equal width.")
     parser.add_argument("--tie-embeddings", action=argparse.BooleanOptionalAction,
                         default=True,
                         help="Tie token_embedding and the decoder output projection "
@@ -2763,11 +3367,24 @@ def main():
     if args.hf_cache_dir:
         tokenizer_kwargs["cache_dir"] = args.hf_cache_dir
     tokenizer = load_tokenizer(args.tokenizer, **tokenizer_kwargs)
-    vocab_size = tokenizer.vocab_size
+    # `len(tokenizer)`, NOT `tokenizer.vocab_size`. HuggingFace's `vocab_size`
+    # deliberately EXCLUDES added special tokens, so a FIM tokenizer reports
+    # 32000 while its three sentinels occupy ids 32000-32002. Sizing the
+    # embedding table from `vocab_size` therefore builds a model three rows too
+    # small for the data it is about to be trained on, and the first FIM
+    # sentinel in the stream indexes out of bounds -- surfacing as a bare CUDA
+    # "device-side assert triggered" inside the pre-training audit, with no hint
+    # of the cause. This is why --fim had never completed a run.
+    #
+    # Correct for both cases: GPT-2 has no added tokens (vocab_size == len ==
+    # 50257), so this changes nothing for every existing recipe.
+    vocab_size = len(tokenizer)
+    n_added = vocab_size - getattr(tokenizer, "vocab_size", vocab_size)
     eos_token_id = (tokenizer.eos_token_id
                     if tokenizer.eos_token_id is not None else 50256)
-    print(f"  Tokenizer: {args.tokenizer} | vocab_size = {vocab_size} | "
-          f"eos_token_id = {eos_token_id}")
+    print(f"  Tokenizer: {args.tokenizer} | vocab_size = {vocab_size}"
+          + (f" (base {tokenizer.vocab_size} + {n_added} added)" if n_added else "")
+          + f" | eos_token_id = {eos_token_id}")
 
     dataloader, val_loader, dataset_stats = build_dataset_pipeline(
         tokenizer=tokenizer,
@@ -2783,6 +3400,11 @@ def main():
         mix=args.pretrain_mix,
         slimpajama_token_bytes=args.slimpajama_token_bytes,
         max_repeat=args.max_repeat,
+        code_corpus=args.code_corpus,
+        fim=(_check_fim_tokenizer(tokenizer) or
+             {"rate": args.fim_rate, "spm_rate": args.fim_spm_rate,
+              "seed": args.fim_seed, "separator": args.fim_separator}
+             if args.fim else None),
     )
 
     # === Step 3: Training Configuration ===
@@ -2800,6 +3422,7 @@ def main():
         attn_window=args.attn_window,
         grad_checkpoint=args.grad_checkpoint,
         tie_embeddings=args.tie_embeddings,
+        shared_weights=args.shared_weights,
         vocab_size=vocab_size,
         eos_token_id=eos_token_id,
         optimizer=args.optimizer,
@@ -2844,7 +3467,14 @@ def main():
     if resume_ckpt:
         print(f"\n  Found existing checkpoint: {resume_ckpt}")
         print(f"  Resuming training from this checkpoint...")
-        model, resume_step, _ = load_checkpoint_for_resume(resume_ckpt, device)
+        _resumed, resume_step, _ckpt = load_checkpoint_for_resume(resume_ckpt, device)
+        # Resuming REPLACES the model built from the CLI flags. Without this
+        # check that swap is silent: ask for d=896/16L, leave an unrelated
+        # checkpoint in the default directory, and you train a 28M model while
+        # the log says nothing. It also makes the pre-training audit decorative,
+        # since the audit validated the model that just got thrown away.
+        _check_resume_matches_request(model, _ckpt, resume_ckpt, args)
+        model = _resumed
         print(f"  Resumed at step {resume_step}")
         # Optimizer momentum + BCD cycle position (Issue #112) live in a separate
         # rolling file, not in the archived checkpoint — see _save_resume_state.
@@ -2863,32 +3493,19 @@ def main():
     # Fused Triton scan (#83): identity-preserving ~2.6x training speedup + less
     # VRAM, numerically stable at all decay. Enabled per-DeltaNet-block. Set
     # before compile so torch.compile fuses the non-scan parts around it.
-    if args.triton_scan:
-        blocks = model.blocks if getattr(model, "blocks", None) is not None else \
-            ([model.shared_block.block] if getattr(model, "shared_block", None) is not None else [])
-        n_set = 0
-        for blk in blocks:
-            if hasattr(blk, "use_triton_scan"):
-                blk.use_triton_scan = True
-                n_set += 1
-        print(f"\n  Fused Triton scan enabled on {n_set} DeltaNet block(s) (#83).")
-
-    # Design B (#96): fused blockwise-recompute backward. Only meaningful with
-    # --triton-scan (it swaps the scan's backward, not the forward). Set on each
-    # DeltaNet block before compile so torch.compile bakes the dispatch in.
-    if args.megakernel_scan and args.triton_scan:
-        blocks = model.blocks if getattr(model, "blocks", None) is not None else \
-            ([model.shared_block.block] if getattr(model, "shared_block", None) is not None else [])
-        n_set = 0
-        for blk in blocks:
-            if hasattr(blk, "use_megakernel_scan"):
-                blk.use_megakernel_scan = True
-                n_set += 1
-        print(f"\n  Design B blockwise-recompute backward enabled on {n_set} "
-              f"DeltaNet block(s) (#96) -- ~1.05x faster step under --fast.")
-    elif args.megakernel_scan and not args.triton_scan:
-        print("\n  WARNING: --megakernel-scan requires --triton-scan; ignoring "
-              "(the sequential forward must already be the scan).")
+    # #136: the Triton scan / megakernel / compile stack now lives in ONE
+    # function, apply_fast_stack, so measurement harnesses can put a model into
+    # the same mode instead of each re-implementing a subset of it. This block
+    # used to be the only implementation, which is why every script that called
+    # build_model_and_config directly measured an uncompiled model.
+    # Applied after resume so checkpoint loading saw a plain module.
+    model = apply_fast_stack(
+        model,
+        triton_scan=args.triton_scan,
+        megakernel_scan=args.megakernel_scan,
+        tf32=args.tf32,
+        compile_model=args.compile,
+    )
 
     # Adaptive-exact chunk (#95): pick the largest numerically-exact chunk per
     # forward given the decay. Faster than fixed chunk32 AND than --compile alone
@@ -2903,12 +3520,9 @@ def main():
                 n_set += 1
         print(f"\n  Adaptive-exact chunk enabled on {n_set} DeltaNet block(s) (#95).")
 
-    # torch.compile (#83): identity-preserving ~2.4x training speedup. Applied
-    # after resume so checkpoint loading sees the plain module; saving unwraps
-    # the OptimizedModule (see _save_edge_checkpoint). Composable with --triton-scan.
-    if args.compile:
-        print("\n  Compiling model with torch.compile (first steps will be slow)...")
-        model = torch.compile(model)
+    # torch.compile is applied by apply_fast_stack above (#136), after resume so
+    # checkpoint loading saw a plain module and _save_edge_checkpoint unwraps a
+    # known shape.
 
     if args.profile:
         # Steady-state profiling: skip the first ~12 compile-warmup optimizer steps,
