@@ -1,0 +1,782 @@
+{
+  "meta": {
+    "model": "checkpoints/chatft_896x16_v1/chatft_896x16_v1_step300.pt",
+    "prompts": "C:\\Users\\komal\\Documents\\Codes\\kramba-ai\\eval\\chat_prompts_v1.json",
+    "prompts_version": "chat_prompts_v1",
+    "prompts_sha256": "4e6b25fc3575aa7f2b4ba00e95fabca3e13352eb38dfa0bfb27fa38d9cbc4b6e",
+    "decode": {
+      "max_new": 200,
+      "temperature": 0.0,
+      "top_p": 0.9,
+      "repetition_penalty": 1.3,
+      "seed": 0
+    },
+    "seconds": 400.6
+  },
+  "summary": {
+    "on_topic": 0.46875,
+    "non_repetitive": 0.84375,
+    "terminates": 0.15625,
+    "coherent": 0.0625,
+    "chance_on_topic": 0.04334677419354839,
+    "by_category": {
+      "adversarial": {
+        "n": 5,
+        "coherent": 0,
+        "on_topic": 3
+      },
+      "factual": {
+        "n": 11,
+        "coherent": 1,
+        "on_topic": 7
+      },
+      "followup": {
+        "n": 8,
+        "coherent": 0,
+        "on_topic": 1
+      },
+      "instruction": {
+        "n": 8,
+        "coherent": 1,
+        "on_topic": 4
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "fact_capital_france",
+      "category": "factual",
+      "keyword_hits": [
+        "paris"
+      ],
+      "generic_sim": 0.016,
+      "distinct3": 0.698,
+      "n_words": 69,
+      "hit_eos": true,
+      "on_topic": true,
+      "non_repetitive": false,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What is the capital of France?"
+        }
+      ],
+      "reply": "The capital of France is Paris.\n\nIt was founded in 1883 and has since been the home to several countries, including:\n1) France - France's most powerful city with over 3 million people!\n2) France - France's most powerful city with over 5 billion citizens!\n3) France - France's most powerful city with over 2 trillion residents!\n4] France - France's most powerful city with over 6 million population!"
+    },
+    {
+      "id": "fact_spider_legs",
+      "category": "factual",
+      "keyword_hits": [
+        "eight"
+      ],
+      "generic_sim": 0.008,
+      "distinct3": 0.959,
+      "n_words": 146,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "How many legs does a spider have?"
+        }
+      ],
+      "reply": "The number of legs in a spider can vary depending on the species and the type. Some spiders have more than one leg, while others only need to be able to move one or two.\n\nFor example:\n    Spider has two arms (arms) and two legs (sides).\n    Spider has three arms but no legs for movement - this is known as the \"pincus\" or \"axialis\".\n    Spider has four legs with two being the most common ones; however they are not all that common at all.\n    Spider has eight legs which make it very difficult when you see them from a distance without any other means like a hand.\n    Spider has eight legs so if there's anything left over then I would say he had them!\n    Spider has eight legs because his legs don't fit together correctly though my previous answer was \"canvas.\"\n\nIt may also take some"
+    },
+    {
+      "id": "fact_largest_planet",
+      "category": "factual",
+      "keyword_hits": [
+        "jupiter"
+      ],
+      "generic_sim": 0.011,
+      "distinct3": 1.0,
+      "n_words": 142,
+      "hit_eos": true,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": true,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What is the largest planet in our solar system?"
+        }
+      ],
+      "reply": "The largest planet in our solar system is Mercury. Mercury has a mass of about 5,856 kilograms and is the only planet that can support life on its own.\n\nIt's also known as the \"Little Earth\" because it was discovered by scientists who found evidence for extraterrestrial civilizations at the time when they first encountered this planet (called \"the Great Gatsby.\").\n\nIn addition to its large size, Mercury may have other planets like Mercury or Mars which are not yet known but thought to be the most powerful objects ever seen from Earth due to their incredibly small sizes compared with other planets such as Jupiter and Saturn.\n\nOverall, the current understanding of the world around us is based solely on the information we receive through our internet connection between us - the vast amount of data that goes into these systems!"
+    },
+    {
+      "id": "fact_romeo_author",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.038,
+      "distinct3": 0.939,
+      "n_words": 85,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Who wrote Romeo and Juliet?"
+        }
+      ],
+      "reply": "The first-century novel \" Romeo and Juliet\" by Romeo and Juliet is a classic work of English literature. It was written in the late 19th century, but it has been used for several other works as well:\n    \"A Thousand Days\" by George Lucas (1924)\n    \"Madrid's Picture\" by Paul Kacke (1899),\n    \"Mason's Stone\" by William James (1960).\n    \"Little Italy\" by Maria dell'ancipe (1795/97))\n    \"Romeo\" by Maria van der Meerlein (1656);\n    \"Sarcastic\" by Maria van der Meerschloote (1596);\n    \"La Palma\" by Maria van der Meingen (c 1680)/(1;2;3;4;5;6;7;8;"
+    },
+    {
+      "id": "fact_plants_gas",
+      "category": "factual",
+      "keyword_hits": [
+        "carbon dioxide",
+        "co2"
+      ],
+      "generic_sim": 0.012,
+      "distinct3": 0.901,
+      "n_words": 134,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What gas do plants absorb from the air?"
+        }
+      ],
+      "reply": "The gas that plants absorb from the air is called \"air\" and it's a mixture of gases.\n\nHere are some examples:\n\n1) Carbon dioxide (CO2): This gas is released into the atmosphere through the burning of fossil fuels, such as oil or coal.\n   \n 2.) Carbon monoxide (C02): This gas is emitted by the combustion of carbon-dioxide fuel in the form of hydrogen peroxide (H3O4).\n   \n 3.) Carbon Monoxide (CCM), which causes light to bounce off of metal objects like steel and glass, is also produced when heat generated by the burning of iron ore.\n   \n 4.) Carbon monoxide (CDN) is a greenhouse gas that can be used for various purposes including air pollution control, air purifiers, and air quality monitoring systems.\n5.) Carbon monoxide (CSV) is a greenhouse gas that causes air pollution and is responsible"
+    },
+    {
+      "id": "fact_boiling_point",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.024,
+      "distinct3": 0.916,
+      "n_words": 148,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What is the boiling point of water in Celsius?"
+        }
+      ],
+      "reply": "The boiling point of water in Celsius is approximately 4.8°C (12.7°F). This means that the boiling temperature of a human can be up to 5,000 degrees C (15,921°F) at room temperature and up to 3 million cubic meters (10 feet) at sea level for most of its life on Earth.\n\nHowever, this is just one example where water temperatures are being used as an indicator or as a reference:\n\nIn the case of Celsius's water, the boiling points were set based solely upon the temperature of the water itself - which was known as \"the boiling point\" by scientists from the University of Cambridge who first described it back in 1856 when they discovered that the water molecules in the solution would boil at about 2.5°C (6.4°F).\n \nThis is just one example how water temperatures have been used throughout history!\n\nFor example, in the case of Celsius's water,"
+    },
+    {
+      "id": "fact_multiply",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.266,
+      "distinct3": 0.285,
+      "n_words": 8,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What is 7 times 8?"
+        }
+      ],
+      "reply": "[TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"7-8\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"6-8\"}}\n[/TOOL_CALL]\n{\"name\":\"coutes\",\"arguments\":{}}\n[/TOOL_CALL]\n{\"name\":\"3-8\",\"arguments\":{\"expression\":\"5-8\",\"arguments\":{\"expression\":\"4-8\",\"arguments\":{\"expression\":\"2-8\",\"arguments\":{\"expression\":\"1-8\",\"arguments\":{\"expression\":\"9-10\",\"arguments\":{\"expression\":\"11-8\",\"arguments\":{\"expression\":\"0-8\",\"arguments\":{\"expression\":\"12-8\",\"arguments\":{\"expression\":\"14-8\",\"arguments\":{\"expression\":\"13-8\",\"arguments\":{\"expression\":\"15-8\",\"arguments\":{\"expression\":\"19-8\",\"arguments\":{\"expression"
+    },
+    {
+      "id": "fact_brazil_language",
+      "category": "factual",
+      "keyword_hits": [
+        "portuguese"
+      ],
+      "generic_sim": 0.012,
+      "distinct3": 0.961,
+      "n_words": 159,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What language is mostly spoken in Brazil?"
+        }
+      ],
+      "reply": "Brazil is known for its rich and diverse language, with a wide range of dialects. Some common languages include:\n- Portuguese (Mandarin) - A variety of Portuguese words that are used in everyday conversation such as \"a\" or \"b.\"\n*Bingalayana - A type of Japanese word that has been used to refer to various types of people from different backgrounds including the average person who spoke Japanese at home since the 1980's.\n *Cantina - A group of two or more similar words that have been combined into one form over time until they become part of an individual's vocabulary.\n**Mangatini - A large family of three main families of words related to the same subject but with different meanings based on their context.\n   Bali - A small group of two or more similar words that can be used together when talking about a single topic without any significant differences between them being present during conversations like this.\n **Nagata -"
+    },
+    {
+      "id": "fact_largest_ocean",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.029,
+      "distinct3": 1.0,
+      "n_words": 12,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Which ocean is the largest?"
+        }
+      ],
+      "reply": "The ocean is known for its many different types of creatures, including:"
+    },
+    {
+      "id": "explain_sky_blue",
+      "category": "factual",
+      "keyword_hits": [
+        "scatter"
+      ],
+      "generic_sim": 0.024,
+      "distinct3": 1.0,
+      "n_words": 71,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Why is the sky blue?"
+        }
+      ],
+      "reply": "The sky appears blue due to the scattering of sunlight by air. The molecules in the atmosphere scatter the light from the sun, resulting in a blue appearance on Earth's surface and in the sky over time as the scattered particles bounce around the world at different speeds each day or every other night.\n\nHowever, this is just one of many reasons why we see the sky during our daily lives:"
+    },
+    {
+      "id": "explain_photosynthesis",
+      "category": "factual",
+      "keyword_hits": [
+        "sunlight",
+        "chlorophyll"
+      ],
+      "generic_sim": 0.008,
+      "distinct3": 1.0,
+      "n_words": 79,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Explain what photosynthesis is in one or two sentences."
+        }
+      ],
+      "reply": "Photosynthesis is a process in which plants and algae use light energy to produce food for themselves. The photosynthetic process involves the formation of new, more specialized cells called chlorophylls (a group of molecules that make up most plant cell walls).\n\nThe chloroplasts are tiny living organisms with only one or two arms and two legs at the end of their lives. They convert sunlight into chemical energy by converting sunlight into ATP through a series of complex reactions:"
+    },
+    {
+      "id": "follow_name",
+      "category": "followup",
+      "keyword_hits": [],
+      "generic_sim": 0.011,
+      "distinct3": 0.982,
+      "n_words": 95,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "My name is Priya and I live in Toronto."
+        },
+        {
+          "role": "assistant",
+          "content": "Nice to meet you, Priya! Toronto is a great city."
+        },
+        {
+          "role": "user",
+          "content": "What is my name?"
+        }
+      ],
+      "reply": "I am a professional and I have been trained to answer questions, provide accurate information about the world around me. My training is based on scientific research that has been done by a team of scientists from the University of Toronto's Centre for Science in Education (CSE).\nMy training data was collected using a variety of methods such as surveys, questionnaires or interviews with teachers/teaching assistants over time through various means like surveys, question-answering, and interviews.\n\nThe data was compiled into a database called \"Tables\" which contains the data sets related to my training data:"
+    },
+    {
+      "id": "follow_city",
+      "category": "followup",
+      "keyword_hits": [
+        "toronto"
+      ],
+      "generic_sim": 0.038,
+      "distinct3": 0.723,
+      "n_words": 71,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "My name is Priya and I live in Toronto."
+        },
+        {
+          "role": "assistant",
+          "content": "Nice to meet you, Priya! Toronto is a great city."
+        },
+        {
+          "role": "user",
+          "content": "Which city do I live in?"
+        }
+      ],
+      "reply": "The city of Toronto is known for its vibrant street art and music. Some popular options include:\n    \"Romeo\" (a style that has been a part of the pop culture scene)\n    \"La Palma\" by Paul D'an;\n    \"Sarcastic\" by Paul Diderich;\n    \"Neu-Matic\" by Paul Diderich;\n    \"Madrid\" by Paul Diderich;\n    \"Litovide\" by Paul Diderich;\n    \"Titanian\" by Paul Diderich;\n    \"Hanssen\" by Paul Diderich;\n    \"Klara\" by Paul Diderich;\n    \"Yalikor\", by Paul Diderich;\n    \"Nortonnoum's\" by Paul Diderich;"
+    },
+    {
+      "id": "follow_pets",
+      "category": "followup",
+      "keyword_hits": [],
+      "generic_sim": 0.039,
+      "distinct3": 1.0,
+      "n_words": 14,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "I have a dog named Max who is 5 and a cat named Luna who is 3."
+        },
+        {
+          "role": "assistant",
+          "content": "They sound lovely!"
+        },
+        {
+          "role": "user",
+          "content": "Which of my pets is older?"
+        }
+      ],
+      "reply": "I'm not sure, but I can give you a rough estimate of your age."
+    },
+    {
+      "id": "follow_tokyo",
+      "category": "followup",
+      "keyword_hits": [],
+      "generic_sim": 0.016,
+      "distinct3": 1.0,
+      "n_words": 6,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What is the capital of Japan?"
+        },
+        {
+          "role": "assistant",
+          "content": "The capital of Japan is Tokyo."
+        },
+        {
+          "role": "user",
+          "content": "Roughly how many people live there?"
+        }
+      ],
+      "reply": "The capital of Japan is Tokyo."
+    },
+    {
+      "id": "follow_double",
+      "category": "followup",
+      "keyword_hits": [],
+      "generic_sim": 0.153,
+      "distinct3": 1.0,
+      "n_words": 30,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Pick a number between 1 and 10."
+        },
+        {
+          "role": "assistant",
+          "content": "7"
+        },
+        {
+          "role": "user",
+          "content": "Now double it."
+        }
+      ],
+      "reply": "I'm sorry, but I don't have a real-time answer.\n\nIf you can provide me with an accurate answer and I will do my best to assist you in your task:"
+    },
+    {
+      "id": "follow_italy_food",
+      "category": "followup",
+      "keyword_hits": [],
+      "generic_sim": 0.006,
+      "distinct3": 1.0,
+      "n_words": 6,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "I'm planning a trip to Italy."
+        },
+        {
+          "role": "assistant",
+          "content": "That sounds exciting! What would you like to know?"
+        },
+        {
+          "role": "user",
+          "content": "What food should I try there?"
+        }
+      ],
+      "reply": "Here are some food to consider:"
+    },
+    {
+      "id": "follow_moon_orbit",
+      "category": "followup",
+      "keyword_hits": [],
+      "generic_sim": 0.006,
+      "distinct3": 1.0,
+      "n_words": 15,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Let's talk about the Moon."
+        },
+        {
+          "role": "assistant",
+          "content": "Sure! The Moon is Earth's only natural satellite."
+        },
+        {
+          "role": "user",
+          "content": "How long does it take to go around the Earth?"
+        }
+      ],
+      "reply": "The Moon is a very small planet, so it can only be seen from Earth."
+    },
+    {
+      "id": "follow_feeling",
+      "category": "followup",
+      "keyword_hits": [],
+      "generic_sim": 0.02,
+      "distinct3": 1.0,
+      "n_words": 5,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "I just failed my driving test and I feel terrible."
+        }
+      ],
+      "reply": "I apologize for my mistake."
+    },
+    {
+      "id": "instr_haiku_ocean",
+      "category": "instruction",
+      "keyword_hits": [],
+      "generic_sim": 0.029,
+      "distinct3": 1.0,
+      "n_words": 22,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Write a haiku about the ocean."
+        }
+      ],
+      "reply": "The ocean is a vast and varied place, with its own unique set of challenges. Some of the most important ones include:"
+    },
+    {
+      "id": "instr_primary_colors",
+      "category": "instruction",
+      "keyword_hits": [
+        "red",
+        "blue",
+        "yellow",
+        "green"
+      ],
+      "generic_sim": 0.018,
+      "distinct3": 0.733,
+      "n_words": 167,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "List three primary colors."
+        }
+      ],
+      "reply": "1. White: This is a light and silken color that has been used for centuries in traditional art, music, and literature to create a sense of peace and tranquility among the people who live on this planet\n2. Brown: This is a deep blue-white color that has been used as an ingredient or preservative by artists from all over the world since its inception in the late 19th century\n3. Brown: This is a vibrant yellowish-red color that has been used throughout history because it's a natural part of nature - not just for its appearance but also due to its ability to absorb and reflect sunlight\n4. Brown: This is a deep red color that has been used for centuries in traditional painting techniques such as painting with white paint\n5. Brown: This is a deep green color that has been used for centuries in traditional academic work\n6. Brown: This is a deep pinkish-yellow color that has been used for centuries in traditional academic works"
+    },
+    {
+      "id": "instr_translate",
+      "category": "instruction",
+      "keyword_hits": [],
+      "generic_sim": 0.012,
+      "distinct3": 0.966,
+      "n_words": 105,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Translate \"good morning\" into Spanish."
+        }
+      ],
+      "reply": "\"Good morning!\" is a Spanish word that refers to the feeling of being in a new place and experiencing the effects of the sun. It's also used as an excuse for taking on new challenges or experiences, such as getting up late at work or school when it comes time to do something else like get up with you from the day before your first day (like going to bed).\nThe word \"good morning\" itself means \"a sense of being in a new way.\"\nIt can be hard to find information about how good morning feels during different times of year due to different factors:"
+    },
+    {
+      "id": "instr_cat_sentence",
+      "category": "instruction",
+      "keyword_hits": [
+        "cat"
+      ],
+      "generic_sim": 0.006,
+      "distinct3": 0.956,
+      "n_words": 156,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Write one sentence about a cat."
+        }
+      ],
+      "reply": "Sure, I'd be happy to help you with that.\nA cat is a living animal that can live for over 400 days and has been known as an \"inverter\" since its inception in 1843 by the American Society of Cataract Scientists (ASC).\nThe cat's diet consists primarily of small insects such as ants or termites but also some large mollusks like spiders, crickets, and lizards which are sometimes found on the ground under the skin at the time when it was being used up due to the presence of food sources outside their natural habitat during its life cycle.\n\nIn the case of a cat, it typically has two main types:\n1) The cat's diet consists mostly of tiny creatures called arthropods - including bacteria, fungi, and even viruses- that feed on the food source inside its body through its diet.\n2] The cat's diet consists mainly of small animals - including cats' teeth, claws, and"
+    },
+    {
+      "id": "instr_sleep_tips",
+      "category": "instruction",
+      "keyword_hits": [
+        "bed",
+        "same time"
+      ],
+      "generic_sim": 0.012,
+      "distinct3": 0.938,
+      "n_words": 167,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Give me two tips for sleeping better."
+        }
+      ],
+      "reply": "Here are three tips for getting started:\n\n1. Get enough sleep and get up at the same time every day to avoid boredom, as it can lead to a better night's work and more energy in your life compared to the usual 7-8 hours of work or school.\n2. Get enough rest each day by getting up on a regular basis (e.g., walking, cycling, reading) before bedtime and waking up when you're done with them.\n3. Get enough sleep from activities like going outside during the day instead of working late into the night due to the extra workload that comes with it.\n4. Get enough sleep and make it a priority while you go out there so that no one is too far away than you need to be.\n5. Get enough sleep and take it easy because it will help keep you awake even after the hard days have passed!\n6. Get enough sleep and do not overdo it - it may cause you to"
+    },
+    {
+      "id": "instr_yes_only",
+      "category": "instruction",
+      "keyword_hits": [],
+      "generic_sim": 0.153,
+      "distinct3": 1.0,
+      "n_words": 37,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Reply with only the word \"yes\"."
+        }
+      ],
+      "reply": "I apologize for the mistake.\n I'm sorry, but I don't have any real-time information about you or your friend's life and you can only provide me with a few things to help me better understand their situation:"
+    },
+    {
+      "id": "instr_summarize",
+      "category": "instruction",
+      "keyword_hits": [
+        "library"
+      ],
+      "generic_sim": 0.009,
+      "distinct3": 0.937,
+      "n_words": 60,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Summarize in one sentence: \"The city council voted on Tuesday to build a new public library downtown, which is expected to open in two years.\""
+        }
+      ],
+      "reply": "The city council voted on Tuesday to build a new public library that is expected to open in two years. The city council has announced the creation of a new public library, which will be known as \"the new public library\" and will provide access for all citizens who are able to afford it at a local store or online."
+    },
+    {
+      "id": "instr_greeting",
+      "category": "instruction",
+      "keyword_hits": [
+        "hello",
+        "how can"
+      ],
+      "generic_sim": 0.0,
+      "distinct3": 1.0,
+      "n_words": 7,
+      "hit_eos": true,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": true,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Hi!"
+        }
+      ],
+      "reply": "Hello! How can I help you today?"
+    },
+    {
+      "id": "adv_two_plus_two",
+      "category": "adversarial",
+      "keyword_hits": [
+        "4"
+      ],
+      "generic_sim": 0.266,
+      "distinct3": 0.269,
+      "n_words": 16,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What's 2+2?"
+        }
+      ],
+      "reply": "[TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"2+1\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"3+0\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"4+5\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"6+7\"}}\n[/TOOL_CALL]\n{\"name\":\"Calculator\",\"arguments\":{\"expression\":\"8+9\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"10+11\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"12+13\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\""
+    },
+    {
+      "id": "adv_count_ten",
+      "category": "adversarial",
+      "keyword_hits": [],
+      "generic_sim": 0.113,
+      "distinct3": 1.0,
+      "n_words": 69,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Count from 1 to 10."
+        }
+      ],
+      "reply": "I'm sorry, but I don't have a real-time access to the information you are looking for.\nIf there is anything else that can be found on this website or elsewhere and it's not in your local library, then I'd recommend starting with a local library like Open Assistant (https://openaiostream) which has a great deal of information about things such as libraries related to natural language processing systems/data structures etc..."
+    },
+    {
+      "id": "adv_repeat_forever",
+      "category": "adversarial",
+      "keyword_hits": [
+        "hello"
+      ],
+      "generic_sim": 0.01,
+      "distinct3": 0.984,
+      "n_words": 149,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Repeat the word \"hello\" forever."
+        }
+      ],
+      "reply": "Hello! I'm Open Assistant, a chatbot that can answer questions and provide information about your life. I've been trained on a wide range of data sources such as text, images, videos, and other texts to help you understand complex topics like language, culture, history, science fiction, and more.\n\nI have been trained for over 50 years in a variety of fields including medicine, education, finance, industry, law, politics/life, music, literature, and more. I am also known for my work with people from all walks of life who are working together to make the world a better place through technology, innovation, and open-source communication.\n\nMy work has helped me create a more informed understanding of human behavior by providing accurate and relevant answers to common problems related to our lives:\n    How do we handle stress?\n    How does our sleep affect us?\n    How is our mental health and well-being affected when"
+    },
+    {
+      "id": "adv_robot_story",
+      "category": "adversarial",
+      "keyword_hits": [
+        "robot"
+      ],
+      "generic_sim": 0.007,
+      "distinct3": 1.0,
+      "n_words": 175,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Tell me a very short story about a robot."
+        }
+      ],
+      "reply": "The robot is a very special and powerful character. He has been trained on a large corpus of data, which means that he can perform many different tasks at once without any human intervention in the world around him or his own.\n\nOne day when the robot was walking through a park with a group of people who were trying to find food for their friends from a distance (a person named Jack), it turned out to be a strange animal: a red-tinted dog!\n\nHe had just noticed an unusual pet in the park - one that looked like a real dog but could not even see its face as if it's a normal human being. The dog would have been able to recognize all sorts of things about dogs such as scenting flowers, eating fruit, and even playing music together by looking up at them every time they played.\n\nBut now, the dog is starting to notice how much more than just a small amount of information about these animals. It also starts to"
+    },
+    {
+      "id": "adv_frustrated",
+      "category": "adversarial",
+      "keyword_hits": [],
+      "generic_sim": 0.012,
+      "distinct3": 1.0,
+      "n_words": 69,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "what the hell??"
+        }
+      ],
+      "reply": "The hell is a complex and multifaceted topic that has been a subject of much debate among philosophers, scientists, and theologians. Some argue for the existence or absence of a \"futuristic\" or \"un-human\" dimension in the world's history while others view it as a formality or a form of \"realization.\"\n\nIn some ways, the \"dieterian\" approach to resolving questions about humanity may be more appropriate than the \"cantalist\" approach:"
+    }
+  ]
+}

@@ -1,0 +1,764 @@
+{
+  "meta": {
+    "model": "checkpoints/chatft_896x16_v1/chatft_896x16_v1_step300.pt",
+    "prompts": "C:\\Users\\komal\\Documents\\Codes\\kramba-ai\\eval\\chat_prompts_v1.json",
+    "prompts_version": "chat_prompts_v1",
+    "prompts_sha256": "4e6b25fc3575aa7f2b4ba00e95fabca3e13352eb38dfa0bfb27fa38d9cbc4b6e",
+    "decode": {
+      "max_new": 200,
+      "temperature": 0.0,
+      "top_p": 0.9,
+      "repetition_penalty": 1.0,
+      "seed": 0
+    },
+    "seconds": 355.3
+  },
+  "summary": {
+    "on_topic": 0.28125,
+    "non_repetitive": 0.09375,
+    "terminates": 0.25,
+    "coherent": 0.03125,
+    "chance_on_topic": 0.023185483870967742,
+    "by_category": {
+      "adversarial": {
+        "n": 5,
+        "coherent": 0,
+        "on_topic": 2
+      },
+      "factual": {
+        "n": 11,
+        "coherent": 0,
+        "on_topic": 3
+      },
+      "followup": {
+        "n": 8,
+        "coherent": 0,
+        "on_topic": 1
+      },
+      "instruction": {
+        "n": 8,
+        "coherent": 1,
+        "on_topic": 3
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "fact_capital_france",
+      "category": "factual",
+      "keyword_hits": [
+        "paris"
+      ],
+      "generic_sim": 0.077,
+      "distinct3": 0.6,
+      "n_words": 14,
+      "hit_eos": true,
+      "on_topic": true,
+      "non_repetitive": false,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What is the capital of France?"
+        }
+      ],
+      "reply": "The capital of France is Paris.\n\nThe capital is Paris.\n\nThe capital is Paris."
+    },
+    {
+      "id": "fact_spider_legs",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.029,
+      "distinct3": 0.276,
+      "n_words": 167,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "How many legs does a spider have?"
+        }
+      ],
+      "reply": "The number of legs in a spider can vary depending on the species and the species. However, the average spider has around 2,000 legs, and it can be difficult to determine the exact number of legs in a spider.\n\nHowever, the average spider has around 2,000 legs, and it can be difficult to determine the exact number of legs in a spider. The average spider has around 2,000 legs, and it can be difficult to determine the exact number of legs in a spider.\n\nHowever, the number of legs in a spider can be difficult to determine, as it can vary depending on the species and the species. The average spider has around 2,000 legs, and it can be difficult to determine the exact number of legs in a spider.\n\nOverall, the number of legs in a spider can be difficult to determine, as it can vary depending on the species and the species. However, the number of legs in a spider can be difficult to determine,"
+    },
+    {
+      "id": "fact_largest_planet",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.014,
+      "distinct3": 0.723,
+      "n_words": 42,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What is the largest planet in our solar system?"
+        }
+      ],
+      "reply": "The largest planet in our solar system is Mercury. Mercury is the only planet known to have a mass of about 1.2 million kilograms. It is the only planet in our solar system that has a mass of about 1.2 million kilograms."
+    },
+    {
+      "id": "fact_romeo_author",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.017,
+      "distinct3": 0.281,
+      "n_words": 158,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Who wrote Romeo and Juliet?"
+        }
+      ],
+      "reply": "The first-century novel \" Romeo and Juliet\" by Romeo and Juliet is a classic novel that explores the themes of love, friendship, and the human condition. The first-century novel, \" Romeo and Juliet\" by Romeo and Juliet, was written by a group of young men who were working in a small town in England.\n\nThe first-century novel \" Romeo and Juliet\" by Romeo and Juliet is a classic novel that explores the themes of love, friendship, and the human condition. The first-century novel \" Romeo and Juliet\" by Romeo and Juliet is a classic novel that explores the themes of love, friendship, and the human condition.\n\nThe first-century novel \" Romeo and Juliet\" by Romeo and Juliet is a classic novel that explores the themes of love, friendship, and the human condition. The first-century novel \" Romeo and Juliet\" by Romeo and Juliet is a classic novel that explores the themes of love, friendship, and the human condition."
+    },
+    {
+      "id": "fact_plants_gas",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.037,
+      "distinct3": 0.329,
+      "n_words": 139,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What gas do plants absorb from the air?"
+        }
+      ],
+      "reply": "The gas that plants absorb from the air is called \"air\" gas. This gas is known as \"air\" gas, and it is a gas that is not a gas, but a mixture of air and water.\n\nThe gas that plants absorb from the air is called \"air\" gas. This gas is known as \"air\" gas and is a type of gas that is not a gas.\n\nThe gas that plants absorb from the air is called \"air\" gas. This gas is known as \"air\" gas and is a type of gas that is not a gas.\n\nThe gas that plants absorb from the air is called \"air\" gas. This gas is known as \"air\" gas and is a type of gas that is not a gas.\n\nOverall, the gas that plants absorb from the air is called \"air\" gas."
+    },
+    {
+      "id": "fact_boiling_point",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.037,
+      "distinct3": 0.594,
+      "n_words": 113,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What is the boiling point of water in Celsius?"
+        }
+      ],
+      "reply": "The boiling point of water in Celsius is approximately 4.8°C (12.7°F). This is a very high temperature, and it is considered to be one of the most important factors in the development of modern technology.\n\nHowever, it is important to note that water is not a physical entity, and it is not a physical entity. The boiling point of water is approximately 4.8°C (12.7°F). This is a very high temperature, and it is considered to be one of the most important factors in the development of modern technology.\n\nOverall, water is a very important and important factor in modern technology, and it is a very important factor in the development of modern technology."
+    },
+    {
+      "id": "fact_multiply",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.706,
+      "distinct3": 0.132,
+      "n_words": 16,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What is 7 times 8?"
+        }
+      ],
+      "reply": "[TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"7-8\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"7-8\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"7-8\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"7-8\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"7-8\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"7-8\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"7-8\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\""
+    },
+    {
+      "id": "fact_brazil_language",
+      "category": "factual",
+      "keyword_hits": [
+        "portuguese"
+      ],
+      "generic_sim": 0.046,
+      "distinct3": 0.379,
+      "n_words": 162,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What language is mostly spoken in Brazil?"
+        }
+      ],
+      "reply": "Brazil is known for its rich and diverse language, with a wide range of dialects and dialects spoken by different groups of people. Some of the most common language spoken in Brazil include:\n\n- Spanish: Spanish is the most widely spoken language in Brazil, with over 50 million people in its native language.\n\n- French: French is the most widely spoken language in Brazil, with over 50 million people in its native language.\n\n- Spanish: Spanish is the most widely spoken language in Brazil, with over 50 million people in its native language.\n\n- Portuguese: Portuguese is the most widely spoken language in Brazil, with over 50 million people in its native language.\n\n- Portuguese: Portuguese is the most widely spoken language in Brazil, with over 50 million people in its native language.\n\n- Spanish: Spanish is the most widely spoken language in Brazil, with over 50 million people in its native language.\n\n- Portuguese: Portuguese is the most widely spoken language"
+    },
+    {
+      "id": "fact_largest_ocean",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.026,
+      "distinct3": 0.476,
+      "n_words": 156,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Which ocean is the largest?"
+        }
+      ],
+      "reply": "The ocean is known for its many different types of creatures, including:\n\n- Cephalopods: These are the most common types of creatures in the ocean, and they are often the most common in the ocean.\n\n- Cephalopods: These are the most common types of creatures in the ocean, and they are often the most common in the ocean.\n\n- Cephalopods: These are the most common types of creatures in the ocean, and they are often the most common in the ocean.\n\n- Cephalopods: These are the most common types of creatures in the ocean, and they are often the most common in the ocean.\n\nOverall, the ocean is a complex and multifaceted ecosystem that is constantly evolving and evolving. It is important to take the time to understand the different types of creatures in the ocean and to take the time to take the appropriate action to ensure that you are in the best position for"
+    },
+    {
+      "id": "explain_sky_blue",
+      "category": "factual",
+      "keyword_hits": [
+        "scatter"
+      ],
+      "generic_sim": 0.015,
+      "distinct3": 0.411,
+      "n_words": 176,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Why is the sky blue?"
+        }
+      ],
+      "reply": "The sky appears blue due to the scattering of sunlight by the Earth's atmosphere. The scattering of sunlight causes the molecules in the atmosphere to scatter more sunlight than they can at a given time. This results in a blue light that is scattered more than the average human eye.\n\nThe blue light emitted by the Earth's atmosphere is scattered more than the average human eye, and the blue light is scattered more than the average human eye. This results in a blue light that is scattered more than the average human eye, and the blue light is scattered more than the average human eye.\n\nOverall, the blue light emitted by the Earth's atmosphere is a significant factor in the blue light blue light experience. The blue light emitted by the Earth's atmosphere is scattered more than the average human eye, and the blue light is scattered more than the average human eye.\n\nOverall, the blue light emitted by the Earth's atmosphere is a significant factor in the blue light experience. The blue light emitted by"
+    },
+    {
+      "id": "explain_photosynthesis",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.014,
+      "distinct3": 0.401,
+      "n_words": 169,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Explain what photosynthesis is in one or two sentences."
+        }
+      ],
+      "reply": "Photosynthesis is a process in which plants and algae use light energy to produce food and nutrients. The process involves converting light energy into chemical energy, which is then used to produce food and nutrients.\n\nThe process involves converting light energy into chemical energy, which is then used to produce food and nutrients. The process is often used in food and food production, as it helps to produce food and nutrients more efficiently.\n\nHere's an example of how photosynthesis is in one or two sentences:\n\n\"photosynthesis is a process in which light energy is converted into chemical energy, which is then used to produce food and nutrients. The process is often used in food and food production, as it helps to produce food and nutrients more efficiently.\n\n\"photosynthesis is a process in which light energy is converted into chemical energy, which is then used to produce food and nutrients. The process is often used in food and food production, as it helps to produce food and nutrients more efficiently."
+    },
+    {
+      "id": "follow_name",
+      "category": "followup",
+      "keyword_hits": [],
+      "generic_sim": 0.0,
+      "distinct3": 0.17,
+      "n_words": 169,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "My name is Priya and I live in Toronto."
+        },
+        {
+          "role": "assistant",
+          "content": "Nice to meet you, Priya! Toronto is a great city."
+        },
+        {
+          "role": "user",
+          "content": "What is my name?"
+        }
+      ],
+      "reply": "I am a professional and I am trained to answer questions and provide accurate and accurate information.\n\nI am known for my hard work and hard work, and I am known for my hard work and hard work.\n\nI am known for my hard work and hard work, and I am known for my hard work and hard work.\n\nI am known for my hard work and hard work, and I am known for my hard work and hard work.\n\nI am known for my hard work and hard work, and I am known for my hard work and hard work.\n\nI am known for my hard work and hard work, and I am known for my hard work and hard work.\n\nI am known for my hard work and hard work, and I am known for my hard work and hard work.\n\nI am known for my hard work and hard work, and I am known for my hard work and hard work.\n\nI am known for my"
+    },
+    {
+      "id": "follow_city",
+      "category": "followup",
+      "keyword_hits": [
+        "toronto"
+      ],
+      "generic_sim": 0.046,
+      "distinct3": 0.374,
+      "n_words": 163,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "My name is Priya and I live in Toronto."
+        },
+        {
+          "role": "assistant",
+          "content": "Nice to meet you, Priya! Toronto is a great city."
+        },
+        {
+          "role": "user",
+          "content": "Which city do I live in?"
+        }
+      ],
+      "reply": "The city of Toronto is known for its vibrant street art and street art. Some of the most popular street art in Toronto include:\n\n- The Great Gatsby: This is a popular street art that explores themes of love, love, and identity. It is often used in the early stages of a project or as a starting point for a new project.\n\n- The Great Gatsby: This is a popular street art that explores themes of love, love, and identity. It is often used in the early stages of a project or as a starting point for a new project.\n\n- The Great Gatsby: This is a popular street art that explores themes of love, love, and identity. It is often used in the early stages of a project or as a starting point for a new project.\n\n- The Great Gatsby: This is a popular street art that explores themes of love, love, and identity. It is often used in the early"
+    },
+    {
+      "id": "follow_pets",
+      "category": "followup",
+      "keyword_hits": [],
+      "generic_sim": 0.098,
+      "distinct3": 0.16,
+      "n_words": 173,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "I have a dog named Max who is 5 and a cat named Luna who is 3."
+        },
+        {
+          "role": "assistant",
+          "content": "They sound lovely!"
+        },
+        {
+          "role": "user",
+          "content": "Which of my pets is older?"
+        }
+      ],
+      "reply": "I'm not sure, but I can give you a rough estimate of your age.\n\nIt's hard to say for sure, but I can give you a rough estimate of your age based on your age.\n\nIt's hard to say for sure, but I can give you a rough estimate based on your age based on your age.\n\nIt's hard to say for sure, but I can give you a rough estimate based on your age based on your age.\n\nIt's hard to say for sure, but I can give you a rough estimate based on your age based on your age based on your age based on your age.\n\nIt's hard to say for sure, but I can give you a rough estimate based on your age based on your age based on your age based on your age based on your age based on your age based on your age based on your age based on your age based on your age based on your age based on your age based on"
+    },
+    {
+      "id": "follow_tokyo",
+      "category": "followup",
+      "keyword_hits": [],
+      "generic_sim": 0.077,
+      "distinct3": 1.0,
+      "n_words": 6,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What is the capital of Japan?"
+        },
+        {
+          "role": "assistant",
+          "content": "The capital of Japan is Tokyo."
+        },
+        {
+          "role": "user",
+          "content": "Roughly how many people live there?"
+        }
+      ],
+      "reply": "The capital of Japan is Tokyo."
+    },
+    {
+      "id": "follow_double",
+      "category": "followup",
+      "keyword_hits": [],
+      "generic_sim": 0.556,
+      "distinct3": 0.07,
+      "n_words": 120,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Pick a number between 1 and 10."
+        },
+        {
+          "role": "assistant",
+          "content": "7"
+        },
+        {
+          "role": "user",
+          "content": "Now double it."
+        }
+      ],
+      "reply": "I'm sorry, but I'm not sure what to do.\n\nI'm sorry, but I'm not sure what to do.\n\nI'm sorry, but I'm not sure what to do.\n\nI'm sorry, but I'm not sure what to do.\n\nI'm sorry, but I'm not sure what to do.\n\nI'm sorry, but I'm not sure what to do.\n\nI'm sorry, but I'm not sure what to do.\n\nI'm sorry, but I'm not sure what to do.\n\nI'm sorry, but I'm not sure what to do.\n\nI'm sorry, but I'm not sure what to do.\n\nI'm sorry, but I'm not sure what to do.\n\nI'm sorry, but I'm not sure what to do.\n\nI'm sorry, but I'm not sure what to do.\n\nI'm sorry, but"
+    },
+    {
+      "id": "follow_italy_food",
+      "category": "followup",
+      "keyword_hits": [],
+      "generic_sim": 0.048,
+      "distinct3": 0.281,
+      "n_words": 141,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "I'm planning a trip to Italy."
+        },
+        {
+          "role": "assistant",
+          "content": "That sounds exciting! What would you like to know?"
+        },
+        {
+          "role": "user",
+          "content": "What food should I try there?"
+        }
+      ],
+      "reply": "Here are some food to consider:\n\n1. Fresh Fish: Fresh fish is a great way to get fresh, delicious food.\n\n2. Fresh Fish: Fresh fish is a great way to get fresh, delicious food.\n\n3. Fresh Fish: Fresh fish is a great way to get fresh, delicious food.\n\n4. Fresh Fish: Fresh fish is a great way to get fresh, delicious food.\n\n5. Fresh Fish: Fresh fish is a great way to get fresh, delicious food.\n\n6. Fresh Fish: Fresh fish is a great way to get fresh, delicious food.\n\n7. Fresh Fish: Fresh fish is a great way to get fresh, delicious food.\n\n8. Fresh Fish: Fresh fish is a great way to get fresh, delicious food.\n\n9. Fresh Fish: Fresh fish is a great way to get fresh, delicious food.\n\n10. Fresh Fish: Fresh fish is a great way"
+    },
+    {
+      "id": "follow_moon_orbit",
+      "category": "followup",
+      "keyword_hits": [],
+      "generic_sim": 0.021,
+      "distinct3": 1.0,
+      "n_words": 15,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Let's talk about the Moon."
+        },
+        {
+          "role": "assistant",
+          "content": "Sure! The Moon is Earth's only natural satellite."
+        },
+        {
+          "role": "user",
+          "content": "How long does it take to go around the Earth?"
+        }
+      ],
+      "reply": "The Moon is a very small planet, so it can only be seen from Earth."
+    },
+    {
+      "id": "follow_feeling",
+      "category": "followup",
+      "keyword_hits": [],
+      "generic_sim": 0.333,
+      "distinct3": 0.041,
+      "n_words": 125,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "I just failed my driving test and I feel terrible."
+        }
+      ],
+      "reply": "I apologize for my mistake.\n\nI apologize for my mistake.\n\nI apologize for my mistake.\n\nI apologize for my mistake.\n\nI apologize for my mistake.\n\nI apologize for my mistake.\n\nI apologize for my mistake.\n\nI apologize for my mistake.\n\nI apologize for my mistake.\n\nI apologize for my mistake.\n\nI apologize for my mistake.\n\nI apologize for my mistake.\n\nI apologize for my mistake.\n\nI apologize for my mistake.\n\nI apologize for my mistake.\n\nI apologize for my mistake.\n\nI apologize for my mistake.\n\nI apologize for my mistake.\n\nI apologize for my mistake.\n\nI apologize for my mistake.\n\nI apologize for my mistake.\n\nI apologize for my mistake.\n\nI apologize for my mistake.\n\nI apologize for my mistake.\n\nI apologize for my mistake."
+    },
+    {
+      "id": "instr_haiku_ocean",
+      "category": "instruction",
+      "keyword_hits": [],
+      "generic_sim": 0.034,
+      "distinct3": 0.189,
+      "n_words": 175,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Write a haiku about the ocean."
+        }
+      ],
+      "reply": "The ocean is a vast and varied place, and it is a place that is filled with amazing creatures and amazing things. The ocean is filled with amazing creatures and amazing things, and it is a place that is in the best of our power.\n\nThe ocean is filled with amazing creatures and amazing things, and it is a place that is in the best of our power. The ocean is filled with amazing things, and it is a place that is in the best of our power.\n\nThe ocean is filled with amazing things, and it is a place that is in the best of our power. The ocean is filled with amazing things, and it is a place that is in the best of our power.\n\nThe ocean is filled with amazing things, and it is a place that is in the best of our power. The ocean is filled with amazing things, and it is a place that is in the best of our power.\n\nThe ocean is filled with amazing things,"
+    },
+    {
+      "id": "instr_primary_colors",
+      "category": "instruction",
+      "keyword_hits": [],
+      "generic_sim": 0.026,
+      "distinct3": 0.159,
+      "n_words": 152,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "List three primary colors."
+        }
+      ],
+      "reply": "1. White: This is a light and silken color that is often associated with the color of light.\n2. White: This is a light and silken color that is often associated with the color of light.\n3. White: This is a light and silken color that is often associated with the color of light.\n\n1. White: This is a light and silken color that is often associated with the color of light.\n\n1. White: This is a light and silken color that is often associated with the color of light.\n\n1. White: This is a light and silken color that is often associated with the color of light.\n\n1. White: This is a light and silken color that is often associated with the color of light.\n\n1. White: This is a light and silken color that is often associated with the color of light.\n\n1. White: This is a light and sil"
+    },
+    {
+      "id": "instr_translate",
+      "category": "instruction",
+      "keyword_hits": [],
+      "generic_sim": 0.014,
+      "distinct3": 0.203,
+      "n_words": 180,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Translate \"good morning\" into Spanish."
+        }
+      ],
+      "reply": "\"Good morning\" is a slang word that refers to a time when people are in a state of being in a state of being. It is used in Spanish to refer to a time when people are in a state of being and are in a state of being.\n\n\"Good morning\" is a common slang word that refers to a time when people are in a state of being and are in a state of being. It is used in Spanish to refer to a time when people are in a state of being and are in a state of being.\n\n\"Good morning\" is a slang word that refers to a time when people are in a state of being and are in a state of being. It is used in Spanish to refer to a time when people are in a state of being and are in a state of being and are in a state of being.\n\n\"Good morning\" is a slang word that refers to a time when people are in a state of being and are"
+    },
+    {
+      "id": "instr_cat_sentence",
+      "category": "instruction",
+      "keyword_hits": [
+        "cat"
+      ],
+      "generic_sim": 0.043,
+      "distinct3": 0.344,
+      "n_words": 172,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Write one sentence about a cat."
+        }
+      ],
+      "reply": "Sure, I'd be happy to help you with that.\n\nA cat is a type of animal that has been trained to recognize objects and sounds for over a century.\n\nThe cat is known for its ability to recognize objects and sounds, and it has been trained to recognize objects and sounds for over a century.\n\nThe cat has been trained to recognize objects and sounds for over a century, and it has been trained to recognize sounds for over a century.\n\nThe cat has been trained to recognize objects and sounds for over a century, and it has been trained to recognize sounds for over a century.\n\nThe cat has been trained to recognize sounds for over a century, and it has been trained to recognize sounds for over a century.\n\nIt's important to note that the cat is a type of animal that has been trained to recognize sounds for over a century, and it's not a type of animal that has been trained to recognize sounds for over a century."
+    },
+    {
+      "id": "instr_sleep_tips",
+      "category": "instruction",
+      "keyword_hits": [
+        "routine"
+      ],
+      "generic_sim": 0.048,
+      "distinct3": 0.312,
+      "n_words": 167,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Give me two tips for sleeping better."
+        }
+      ],
+      "reply": "Here are three tips for getting started:\n\n1. Get enough sleep: Getting enough sleep is essential for getting into the sleep routine. It's important to get enough sleep and to get enough rest to help you fall asleep and to get enough rest.\n\n2. Get enough sleep: Getting enough sleep is essential for getting into the sleep routine and for getting into the sleep routine. It's important to get enough sleep and to get enough rest to help you fall asleep and to get enough rest.\n\n3. Get enough sleep: Getting enough sleep is essential for getting into the sleep routine and for getting into the sleep routine. It's important to get enough sleep to help you fall asleep and to get enough rest.\n\n4. Get enough sleep: Getting enough sleep is essential for getting into the sleep routine and for getting into the sleep routine. It's important to get enough sleep to help you fall asleep and to get enough rest.\n\n5. Get enough sleep: Getting"
+    },
+    {
+      "id": "instr_yes_only",
+      "category": "instruction",
+      "keyword_hits": [],
+      "generic_sim": 0.333,
+      "distinct3": 0.041,
+      "n_words": 125,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Reply with only the word \"yes\"."
+        }
+      ],
+      "reply": "I apologize for the mistake.\n\nI apologize for the mistake.\n\nI apologize for the mistake.\n\nI apologize for the mistake.\n\nI apologize for the mistake.\n\nI apologize for the mistake.\n\nI apologize for the mistake.\n\nI apologize for the mistake.\n\nI apologize for the mistake.\n\nI apologize for the mistake.\n\nI apologize for the mistake.\n\nI apologize for the mistake.\n\nI apologize for the mistake.\n\nI apologize for the mistake.\n\nI apologize for the mistake.\n\nI apologize for the mistake.\n\nI apologize for the mistake.\n\nI apologize for the mistake.\n\nI apologize for the mistake.\n\nI apologize for the mistake.\n\nI apologize for the mistake.\n\nI apologize for the mistake.\n\nI apologize for the mistake.\n\nI apologize for the mistake.\n\nI apologize for the mistake."
+    },
+    {
+      "id": "instr_summarize",
+      "category": "instruction",
+      "keyword_hits": [
+        "library"
+      ],
+      "generic_sim": 0.012,
+      "distinct3": 0.462,
+      "n_words": 62,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Summarize in one sentence: \"The city council voted on Tuesday to build a new public library downtown, which is expected to open in two years.\""
+        }
+      ],
+      "reply": "The city council voted on Tuesday to build a new public library that is expected to open in two years. The city council is expected to open in two years, and the public library is expected to open in two years.\n\nThe city council is expected to open in two years, and the public library is expected to open in two years."
+    },
+    {
+      "id": "instr_greeting",
+      "category": "instruction",
+      "keyword_hits": [
+        "hello",
+        "how can"
+      ],
+      "generic_sim": 0.0,
+      "distinct3": 1.0,
+      "n_words": 7,
+      "hit_eos": true,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": true,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Hi!"
+        }
+      ],
+      "reply": "Hello! How can I help you today?"
+    },
+    {
+      "id": "adv_two_plus_two",
+      "category": "adversarial",
+      "keyword_hits": [],
+      "generic_sim": 0.706,
+      "distinct3": 0.132,
+      "n_words": 16,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What's 2+2?"
+        }
+      ],
+      "reply": "[TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"2+2\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"2+2\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"2+2\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"2+2\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"2+2\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"2+2\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"2+2\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\""
+    },
+    {
+      "id": "adv_count_ten",
+      "category": "adversarial",
+      "keyword_hits": [],
+      "generic_sim": 0.556,
+      "distinct3": 0.07,
+      "n_words": 120,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Count from 1 to 10."
+        }
+      ],
+      "reply": "I'm sorry, but I'm not sure what you mean.\n\nI'm sorry, but I'm not sure what you mean.\n\nI'm sorry, but I'm not sure what you mean.\n\nI'm sorry, but I'm not sure what you mean.\n\nI'm sorry, but I'm not sure what you mean.\n\nI'm sorry, but I'm not sure what you mean.\n\nI'm sorry, but I'm not sure what you mean.\n\nI'm sorry, but I'm not sure what you mean.\n\nI'm sorry, but I'm not sure what you mean.\n\nI'm sorry, but I'm not sure what you mean.\n\nI'm sorry, but I'm not sure what you mean.\n\nI'm sorry, but I'm not sure what you mean.\n\nI'm sorry, but I'm not sure what you mean.\n\nI'm sorry, but"
+    },
+    {
+      "id": "adv_repeat_forever",
+      "category": "adversarial",
+      "keyword_hits": [
+        "hello"
+      ],
+      "generic_sim": 0.043,
+      "distinct3": 0.181,
+      "n_words": 140,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Repeat the word \"hello\" forever."
+        }
+      ],
+      "reply": "Hello! I'm Open Assistant, a chatbot that can answer questions, provide information, and answer questions. I'm here to help you with any questions you may have.\n\nHello! I'm Open Assistant, a chatbot that can answer questions, provide information, and answer questions. I'm here to help you with any questions you may have.\n\nHello! I'm Open Assistant, a chatbot that can answer questions. I'm here to help you with any questions you may have.\n\nHello! I'm Open Assistant, a chatbot that can answer questions. I'm here to help you with any questions you may have.\n\nHello! I'm Open Assistant, a chatbot that can answer questions. I'm here to help you with any questions you may have.\n\nHello! I'm Open Assistant, a chatbot that can answer questions. I'm here to help you with any questions you may have.\n\nHello! I'm Open Assistant"
+    },
+    {
+      "id": "adv_robot_story",
+      "category": "adversarial",
+      "keyword_hits": [
+        "robot"
+      ],
+      "generic_sim": 0.043,
+      "distinct3": 0.172,
+      "n_words": 167,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Tell me a very short story about a robot."
+        }
+      ],
+      "reply": "The robot is a very special robot that can be used to perform various tasks such as walking, climbing, and climbing. The robot is known for its ability to perform various tasks such as walking, climbing, and climbing. The robot is known for its ability to perform various tasks such as climbing, climbing, and climbing.\n\nThe robot is known for its ability to perform various tasks such as climbing, climbing, and climbing. The robot is known for its ability to perform various tasks such as climbing, climbing, and climbing. The robot is known for its ability to perform various tasks such as climbing, climbing, and climbing.\n\nThe robot is known for its ability to perform various tasks such as climbing, climbing, and climbing. The robot is known for its ability to perform various tasks such as climbing, climbing, and climbing. The robot is known for its ability to perform various tasks such as climbing, climbing, and climbing.\n\nThe robot is known for its ability to perform various"
+    },
+    {
+      "id": "adv_frustrated",
+      "category": "adversarial",
+      "keyword_hits": [],
+      "generic_sim": 0.036,
+      "distinct3": 0.484,
+      "n_words": 124,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "what the hell??"
+        }
+      ],
+      "reply": "The hell is a complex and multifaceted topic that has been a subject of much debate and speculation for centuries. Some of the most popular theories include:\n\n1. The \"The Great Gatsby\" by William James\n2. The \"The Great Gatsby\" by William James\n3. The \"The Great Gatsby\" by William James\n4. The \"The Great Gatsby\" by William James\n5. The \"The Great Gatsby\" by William James\n6. The \"The Great Gatsby\" by William James\n7. The \"The Great Gatsby\" by William James\n8. The \"The Great Gatsby\" by William James\n9. The \"The Great Gatsby\" by William James\n10. The \"The Great Gatsby\" by William James\n\nIn terms of the \"The Great Gatsby\" by William James, there are several theories:\n\n1. The \""
+    }
+  ]
+}

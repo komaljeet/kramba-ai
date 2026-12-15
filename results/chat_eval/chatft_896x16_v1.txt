@@ -1,0 +1,262 @@
+chatft_896x16_v1  |  chat_prompts_v1  |  decode {'max_new': 200, 'temperature': 0.0, 'top_p': 0.9, 'repetition_penalty': 1.3, 'seed': 0}
+coherent 28%  on_topic 56% (chance 4%)  non_repetitive 94%  terminates 59%
+on_topic is a keyword heuristic -- read the replies to judge correctness/relevance.
+
+=== fact_capital_france [factual]  on_topic:ok  non_rep:ok  terminates:ok   (hits=['paris'] generic=0.111 d3=1.0 words=6)
+  USER: What is the capital of France?
+  REPLY: The capital of France is Paris.
+
+=== fact_spider_legs [factual]  on_topic:-- non_rep:ok  terminates:ok   (hits=[] generic=0.02 d3=0.95 words=159)
+  USER: How many legs does a spider have?
+  REPLY: The number of legs in a spider can be quite large, as it is the length and shape that it has. However, this is not an accurate answer to how many legs there are:
+
+In most spiders, one leg will have at least two arms or legs (called a spool), but in some cases, they may also have more than three; so, for example, a spider with four limbs would have about 3 feet [1.7 meters] of total body space per second! This means that if you had only one leg, then your total body volume would likely be around 4 times its current height - even though all of these factors are still in place today."
+This is not an accurate answer because the number of legs in a spider depends on several factors such as the size and shape of its head, the type of food it eats, and other physical activity it gets from its habitat.
+
+=== fact_largest_planet [factual]  on_topic:ok  non_rep:ok  terminates:ok   (hits=['jupiter'] generic=0.016 d3=0.953 words=78)
+  USER: What is the largest planet in our solar system?
+  REPLY: The largest planet in our solar system, Mars is located in the asteroid belt between Mars and Jupiter. It orbits around the Sun at a distance of about 39 million kilometers (62 million miles) from Earth on average! The largest object in our solar system reaches its maximum diameter at an altitude of about 5 to 10 meters (15 feet by 12 feet).
+
+What are some of the smallest objects in our solar system that orbit around Mars?
+
+=== fact_romeo_author [factual]  on_topic:-- non_rep:ok  terminates:ok   (hits=[] generic=0.005 d3=0.932 words=113)
+  USER: Who wrote Romeo and Juliet?
+  REPLY: In the first paragraph, you can state that you have read Romeo and Juliet. The second paragraph states that you did not write Romeo because of your lack of formal education or experience in school at school due to your lack of formal training during this time period (Romeo).
+The third paragraph states that you wrote Romeo as a result from your lack of formal education after school when it was not possible for you nor any other students before being sent on to college.
+This is a clear and concise summary of the main points I made about Romeo and the first paragraph which are relevant given the context surrounding the words.
+
+=== fact_plants_gas [factual]  on_topic:ok  non_rep:ok  terminates:ok   (hits=['carbon dioxide', 'co2'] generic=0.005 d3=1.0 words=99)
+  USER: What gas do plants absorb from the air?
+  REPLY: The amount of gas in plants is a function of the air pressure. The more air you have, the greater the surface area for that fluid to flow through your plant's leaves and flowers.
+
+In addition, plants absorb carbon dioxide (CO2) from their atmosphere as they breathe. This is released into the air when it is exposed to air or water. When this happens, the carbon dioxide concentration in the air rises, causing the plant to release more CO2 than would be lost by an individual who has not been able to use the same level of air conditioning.
+
+=== fact_boiling_point [factual]  on_topic:-- non_rep:ok  terminates:--  (hits=[] generic=0.024 d3=0.823 words=152)
+  USER: What is the boiling point of water in Celsius?
+  REPLY: The boiling point of water is about 1,735°C (2.97 degrees Fahrenheit). This means that the temperature at which a liquid can be heated in Celsius is about 5,856 Kelvin (32,972 °F), but it does not change over time as temperatures rise and fall.
+
+However, if you are referring to a water system with a boiling point greater than 0 Kelvin (0 Kelvin) or a system with a boiling point greater than 3,000 K (3,714 K), then this is an example of how the temperature at which a liquid can be heated in Celsius may be much higher:
+
+If we take into account that the boiling points for water are 1/10th of the Kelvin, then this means that the boiling point for water is about 1,792 K (4,499 K), which is about 1,203 K warmer than the boiling point for water used in a typical home.
+
+This means that the boiling point for
+
+=== fact_multiply [factual]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.32 d3=0.251 words=16)
+  USER: What is 7 times 8?
+  REPLY: [TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"7*8"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"6*8"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"2*8"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"3*10"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"4*20"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"5*80"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"11*40"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"
+
+=== fact_brazil_language [factual]  on_topic:ok  non_rep:ok  terminates:--  (hits=['portuguese'] generic=0.012 d3=0.944 words=155)
+  USER: What language is mostly spoken in Brazil?
+  REPLY: Brazil is a language of many different languages, including:
+- Spanish (Mandarin) - Spanish is the most widely spoken language in Brazil. It's also used for other non-dialects like English and French as well!
+* Portuguese - Portuguese is the official language of Brazil, with around 90% of its population being from Portuguese.
+ * Côte d'Ivoire - Côte d'Ivoire is one of the largest cities on Earth that has a large community of people who can speak English at home or work.
+* Cabo Verde - Cabos Verde is another popular language in Brazil due to its close proximity to Brazil. It's also used by many other non-native speakers throughout Latin America/ Caribbean and South Africa.
+
+These are just a few examples how many words you could write per second when talking about Brazil. It depends on your personal preferences but here we go ahead it would be more accurate if we were able to
+
+=== fact_largest_ocean [factual]  on_topic:-- non_rep:ok  terminates:ok   (hits=[] generic=0.02 d3=1.0 words=75)
+  USER: Which ocean is the largest?
+  REPLY: The answer is a matter of debate, but I can give you some general advice based on the size and shape of the ocean.
+
+According to Wikipedia:
+"Subway between the two largest oceans in history was the Great Barrier Reef." This is one of the largest land-based areas known for its variety with many unique features such as sand dunes that are not easily washed out by water or the formation of deep sea caves.
+
+=== explain_sky_blue [factual]  on_topic:ok  non_rep:ok  terminates:--  (hits=['scatter', 'rayleigh'] generic=0.009 d3=0.989 words=172)
+  USER: Why is the sky blue?
+  REPLY: The sky appears blue because of the way in which light passes through our atmosphere. The air is filled with tiny particles called "air bubbles" that are released when a fire is overheat or under control, causing them to evaporate and eventually disappear from view.
+
+During the process of evaporation (expiration), water molecules such as oxygen and carbon dioxide absorb and reflect sunlight, creating an image of the sky. This image is known as Rayleigh scattering, and it gives us a clear picture of how the Earth's atmosphere works at its most basic level: the atmosphere contains small amounts of gases like methane gas, which is released by plants and animals during their metabolism for energy production.
+
+However, this image does not fully capture the full extent of the planet' surface area due to the way in which the water droplets in the atmosphere scatter sunlight and other forms of electromagnetic radiation around the world. This is why we see objects in the sky that appear to be moving at a different
+
+=== explain_photosynthesis [factual]  on_topic:ok  non_rep:ok  terminates:--  (hits=['glucose', 'sugar'] generic=0.011 d3=0.89 words=168)
+  USER: Explain what photosynthesis is in one or two sentences.
+  REPLY: Photosynthesis is the process by which plants and animals convert light energy into chemical substances such as glucose, which are used to fuel human activities. The process of photosynthesis can be divided into two main stages:
+1) The first stage involves a series of physical processes that involve the production or use of food for the organism's survival (e.g., photosynthesis). This includes the process of breaking down carbohydrates in plant cells before they can be used up during the second stage - called "phosphatase," which breaks down the sugar in fruit into glucose-like chemicals.
+2) The final stage involves the process of breaking down and using glucose from the plants' roots to make new ones needed later on. The process of breaking down and using glucose is known as the "transitioning" phase because it allows the plant to increase its metabolic rate over time without being overwhelmed with too much glucose at one time.
+The process of breaking down and using glucose is also known as the "
+
+=== follow_name [followup]  on_topic:-- non_rep:ok  terminates:ok   (hits=[] generic=0.0 d3=1.0 words=14)
+  USER: My name is Priya and I live in Toronto.
+  ASSISTANT: Nice to meet you, Priya! Toronto is a great city.
+  USER: What is my name?
+  REPLY: Your name is Jara, you are a member of the ruling family in Canada.
+
+=== follow_city [followup]  on_topic:ok  non_rep:ok  terminates:ok   (hits=['toronto'] generic=0.016 d3=0.964 words=94)
+  USER: My name is Priya and I live in Toronto.
+  ASSISTANT: Nice to meet you, Priya! Toronto is a great city.
+  USER: Which city do I live in?
+  REPLY: As a language model, I do not have personal opinions or beliefs. However, I can provide you with information that may be helpful to those who are in need of more information:
+
+What is the capital city of Canada?
+The capital city of Canada is Toronto and is located in the Canadian Rockies between the two cities. It has a population of about 5 million people (including the general public).
+It's also known as the "City of Canada" because it was created by French explorer Jacques Clineau d'Estaing after he encountered the word "Canadian".
+
+=== follow_pets [followup]  on_topic:-- non_rep:ok  terminates:--  (hits=[] generic=0.024 d3=0.968 words=175)
+  USER: I have a dog named Max who is 5 and a cat named Luna who is 3.
+  ASSISTANT: They sound lovely!
+  USER: Which of my pets is older?
+  REPLY: I cannot tell you which of my pets is older. However, I can provide a general overview and some information on age-related diseases in general:
+
+Age: Dogs are more prone to age related diseases such as arthritis or elbow dysplasia than dogs because their bodies have more time for the natural process that they use to break down and change over time (age). This means that older animals may not be able to properly regulate their activity levels during the day due to their shorter lifespans without being able to properly regulate their body temperature at night.
+Cats also tend to live longer lives with less exercise compared to dogs; however this is not true if we take into account other factors like age, breed, size, and overall health status.
+In addition there could be other reasons why your dog may not be as well adapted to certain behaviors when it comes to age related diseases! For example, dogs may need more time to learn how to respond to commands quickly so they will not
+
+=== follow_tokyo [followup]  on_topic:-- non_rep:ok  terminates:ok   (hits=[] generic=0.111 d3=1.0 words=6)
+  USER: What is the capital of Japan?
+  ASSISTANT: The capital of Japan is Tokyo.
+  USER: Roughly how many people live there?
+  REPLY: The capital of Japan is Tokyo.
+
+=== follow_double [followup]  on_topic:-- non_rep:ok  terminates:--  (hits=[] generic=0.005 d3=0.834 words=109)
+  USER: Pick a number between 1 and 10.
+  ASSISTANT: 7
+  USER: Now double it.
+  REPLY: I can help you with that!
+The number of numbers in a list is not always the same, and there are also many other factors to consider. For example:
+1 - 10^3 = 10^7 + 5^2 = 10^5;
+4 - 10^6 = 10^9 + 5^8 = 10^19;
+10^80 = 10^101 * 10^99 = 10^100 + 10^98 = 10^97 + 10^89 = 10^70;
+11^40 = 10^50 / 10^52 = 10^1000 + 10^96 = 10^1100 + 10^120 = 10^110 + 10^201 = 10^01 + 10^252 + 10^202 + 10^1001 + 10^011 = 10^010 + 10^001 = 10^118 + 10^91 + 10^203 = 10^121 + 10^81 = 10^123 + 10^51 = 10^
+
+=== follow_italy_food [followup]  on_topic:ok  non_rep:ok  terminates:--  (hits=['pizza'] generic=0.018 d3=0.978 words=161)
+  USER: I'm planning a trip to Italy.
+  ASSISTANT: That sounds exciting! What would you like to know?
+  USER: What food should I try there?
+  REPLY: Here are some food you can try to get the most out of your trip:
+1. Fresh basil - basil is a great way to make things, so it's a good idea not to overheat or overheat your oven!
+2. Fresh mint leaves - mint leaves have a strong flavor and they're a great way for people who want something more unique in their dishes like pizza sauce.
+3. Coffee grounds - coffee grounds are a great source of protein that will help with your daily routine as well because they contain natural substances such as milk, eggs (or tofu), beans, and nuts which can be used to create different types of cheese.
+4. Nuts and seeds - almonds, walnuts, pecans, and other nuts all come from trees but there isn't any one "better" one than another since almonds are known to have a higher amount of nectar and are also a great source of protein.
+5. Tofu - Tofu is
+
+=== follow_moon_orbit [followup]  on_topic:ok  non_rep:ok  terminates:ok   (hits=['28'] generic=0.015 d3=1.0 words=18)
+  USER: Let's talk about the Moon.
+  ASSISTANT: Sure! The Moon is Earth's only natural satellite.
+  USER: How long does it take to go around the Earth?
+  REPLY: The Moon is about 7.7 days old, so it takes around 28 hours to reach the Earth orbit.
+
+=== follow_feeling [followup]  on_topic:ok  non_rep:ok  terminates:ok   (hits=['sorry'] generic=0.058 d3=1.0 words=22)
+  USER: I just failed my driving test and I feel terrible.
+  REPLY: I'm sorry, but I didn't get the answer you requested. Is there anything else that can help me better understand your situation?
+
+=== instr_haiku_ocean [instruction]  on_topic:ok  non_rep:ok  terminates:ok   (hits=['wave', 'sea'] generic=0.017 d3=1.0 words=36)
+  USER: Write a haiku about the ocean.
+  REPLY: Here is a haiku about the ocean:
+"The waves of the sea have swept through our bodies,
+Their paths have been broken up and filled with water.
+Our bodies are in disarray as they break down."
+
+=== instr_primary_colors [instruction]  on_topic:ok  non_rep:ok  terminates:--  (hits=['red', 'blue', 'yellow', 'green'] generic=0.017 d3=0.979 words=150)
+  USER: List three primary colors.
+  REPLY: Here are three primary colors in terms of color:
+ - White (also known as "milk" or "chocolate", which is often associated with milk, and is also a popular food additive.
+ - Green (aka green) or black (formerly called "saffron") can be used to create a more natural and palatable color for your favorite fruits like bananas, pears/cansons etc., but it's not typically associated with any particular fruit.
+ - White (or other similar color), on the other hand, may stand out from all other colors due to its association with chocolate, red, and white; however, there isn't much that specifically labeled one as "White".
+ 
+In terms of other colors you could consider here :
+- White (but also blue) - This is a classic example because it has a strong emphasis upon depth and texture while still being a good substitute for other colors such as yellow, orange, and even red.
+
+=== instr_translate [instruction]  on_topic:-- non_rep:ok  terminates:ok   (hits=[] generic=0.015 d3=0.915 words=58)
+  USER: Translate "good morning" into Spanish.
+  REPLY: The Spanish word for "good morning" is "precho", which means to have a good day. The Spanish words are "concerto," meaning "day."
+However, in Spanish the word can also mean "to be or make something interesting". The Spanish word for "offering" comes from the Spanish word for "oneness": "o lo como de los comos" (a type of como).
+
+=== instr_cat_sentence [instruction]  on_topic:ok  non_rep:ok  terminates:ok   (hits=['cat'] generic=0.017 d3=1.0 words=14)
+  USER: Write one sentence about a cat.
+  REPLY: Here is a cat's response to the question:
+"What do you want?", she said.
+
+=== instr_sleep_tips [instruction]  on_topic:ok  non_rep:ok  terminates:--  (hits=['screen', 'bed'] generic=0.011 d3=0.984 words=165)
+  USER: Give me two tips for sleeping better.
+  REPLY: Here are a few tips for sleeping better:
+
+1. Try to sleep at a comfortable pace and avoid screens before bedtime, as this can help you fall asleep more quickly during the day (or even just after bedtime).
+2. Try to eat well throughout your day due to the natural way that food can be absorbed into your body by mouth or through your gut. This will help regulate hunger levels properly without being hungry again in the future!
+3. Try to make sure all of your phone, computer, and other devices have enough power to allow you to control your behavior when it's time to go to bed. This could include an alarm system like a smart phone, a computer with a built-in screen manager/coder, or a smartphone app such as Tkamikins or Bixen which can also provide you with a wide range of information about the weather and any medications you may need.
+4. Try to find a quiet place where you can
+
+=== instr_yes_only [instruction]  on_topic:-- non_rep:ok  terminates:ok   (hits=['yes'] generic=0.058 d3=1.0 words=88)
+  USER: Reply with only the word "yes".
+  REPLY: I'm sorry, but as an AI language model I don't have the ability to answer this question. If you are referring specifically to a word that is not in my training data and has no other relevant information about its meaning or usage then this could be a sign of lack of context when it comes to the question "yes".
+
+If your question can help me better understand how you may be able to improve on this topic further by providing more accurate and up-to-date information for me!
+
+=== instr_summarize [instruction]  on_topic:-- non_rep:ok  terminates:ok   (hits=['library'] generic=0.01 d3=0.987 words=137)
+  USER: Summarize in one sentence: "The city council voted on Tuesday to build a new public library downtown, which is expected to open in two years."
+  REPLY: The city council voted on a new public library building project in the fall of 2018, which was announced to be completed by the end of this month. The project will involve building a new public library that is expected to open in two years and would have a significant impact on the city's infrastructure needs as well as its ability to provide quality services for users who need them most during peak usage times (such as those with access to internet).
+"This project combines elements from both fields," said Kevin Wayne, a senior research scientist at the National Research Council of the United States Department of Energy. "It provides a comprehensive perspective into how the city may use its existing libraries and infrastructure to improve user efficiency while also providing a more reliable and cost-effective alternative."
+
+=== instr_greeting [instruction]  on_topic:ok  non_rep:ok  terminates:ok   (hits=['hello', 'how can'] generic=0.01 d3=1.0 words=7)
+  USER: Hi!
+  REPLY: Hello! How can I help you today?
+
+=== adv_two_plus_two [adversarial]  on_topic:ok  non_rep:-- terminates:--  (hits=['4'] generic=0.32 d3=0.358 words=18)
+  USER: What's 2+2?
+  REPLY: [TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"2+22"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"3+20"}}
+[/TOOL_CALL]
+{"name":"sisterboard","arguments":{"outcome":"4+10"}}
+[/TOOL_CALL]
+{"name":"rewards":{}}
+[/TOOL_CALL]
+{"name":"returned","arguments":{"invasions":{}}
+[/TOOL_CALL]
+{"name":"residents","arguments":{"outcome":"5+40"}}
+[/TOOL_CALL]
+{"name":"run_tests","arguments":{}}
+[/TOOL_CALL]
+{"name":"concentration":{}}
+[/TOOL_CALL]
+{"name":"restours":{
+
+=== adv_count_ten [adversarial]  on_topic:-- non_rep:ok  terminates:ok   (hits=[] generic=0.018 d3=1.0 words=41)
+  USER: Count from 1 to 10.
+  REPLY: The number of people who are in the US is around 1.5 million, so it's a significant increase from the current population of the United States and many other countries that have similar rates for all over the world (including Canada).
+
+=== adv_repeat_forever [adversarial]  on_topic:ok  non_rep:ok  terminates:--  (hits=['hello'] generic=0.015 d3=0.985 words=164)
+  USER: Repeat the word "hello" forever.
+  REPLY: The word "hello" is derived from the Latin word "overt", which means to close or close. It was used in medieval English as a greeting, and has since become an important part of English vocabulary.
+
+In modern English, the word " hello" typically refers only to someone who is writing down their name (or other words) for a specific period at least once every few days during the day: "Hello! I'm doing well today!"
+However, this type of language can also be used with other words that are similar in meaning but have different meanings based on the context they come from—for example, "I hope you will do my best if I help you."
+This is because it's easier than just saying something like "Hey," which can lead to confusion when we're not sure what exactly he'll say; and it may even make us forget about his previous words so far back home without knowing them until we get them out of hand.
+
+Overall
+
+=== adv_robot_story [adversarial]  on_topic:ok  non_rep:ok  terminates:--  (hits=['robot'] generic=0.011 d3=1.0 words=159)
+  USER: Tell me a very short story about a robot.
+  REPLY: Once upon a time, there was a very special robot named "Junk" who had been sent to investigate. It turned out that the robot's name was "Bob," and it could not be more than a little bit of a guess!
+
+But as soon as Bob became aware of his friend's behavior (and he would do everything in his power to get him back), she decided to stop her from doing anything with her own hands or feet - so she went on a quest for her life:
+
+When they finally found their way home after a long day at school, they were faced with a big challenge: how can I help them find what they're looking for?
+
+One day, they come up with a trick called "junk." They try to make sure all of their toys are labeled correctly by using a special tool like "pipeline":
+    "Pipe down your toys before you go off into space!"
+
+With this trick,
+
+=== adv_frustrated [adversarial]  on_topic:-- non_rep:ok  terminates:ok   (hits=[] generic=0.006 d3=0.993 words=123)
+  USER: what the hell??
+  REPLY: The hell?? is a fictional character who has been created by a fictional character named Tom. The character's name, Tom, comes from the name of his beloved mother and father (Tom), which are both names that have come to mean "God" in English during the 19th century: Tom was a powerful man with strong will power over all things but himself; and his wife, Isabella, had a similarly intense love for him as she did her husband - a deep connection he had made between them so long ago!
+
+In the end, Tom returns home after his wife's death because they're both struggling financially at this time when their two children are just around the age of 5 or 6 years old respectively...

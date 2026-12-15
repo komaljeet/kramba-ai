@@ -1,0 +1,772 @@
+{
+  "meta": {
+    "model": "checkpoints/chatft_896x16_v1/chatft_896x16_v1.pt",
+    "prompts": "C:\\Users\\komal\\Documents\\Codes\\kramba-ai\\eval\\chat_prompts_v1.json",
+    "prompts_version": "chat_prompts_v1",
+    "prompts_sha256": "4e6b25fc3575aa7f2b4ba00e95fabca3e13352eb38dfa0bfb27fa38d9cbc4b6e",
+    "decode": {
+      "max_new": 200,
+      "temperature": 0.0,
+      "top_p": 0.9,
+      "repetition_penalty": 1.0,
+      "seed": 0
+    },
+    "seconds": 256.5
+  },
+  "summary": {
+    "on_topic": 0.34375,
+    "non_repetitive": 0.3125,
+    "terminates": 0.53125,
+    "coherent": 0.15625,
+    "chance_on_topic": 0.02217741935483871,
+    "by_category": {
+      "adversarial": {
+        "n": 5,
+        "coherent": 1,
+        "on_topic": 3
+      },
+      "factual": {
+        "n": 11,
+        "coherent": 1,
+        "on_topic": 3
+      },
+      "followup": {
+        "n": 8,
+        "coherent": 2,
+        "on_topic": 2
+      },
+      "instruction": {
+        "n": 8,
+        "coherent": 1,
+        "on_topic": 3
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "fact_capital_france",
+      "category": "factual",
+      "keyword_hits": [
+        "paris"
+      ],
+      "generic_sim": 0.111,
+      "distinct3": 1.0,
+      "n_words": 6,
+      "hit_eos": true,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": true,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What is the capital of France?"
+        }
+      ],
+      "reply": "The capital of France is Paris."
+    },
+    {
+      "id": "fact_spider_legs",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.014,
+      "distinct3": 0.659,
+      "n_words": 71,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "How many legs does a spider have?"
+        }
+      ],
+      "reply": "The number of legs in a spider can be quite a bit, but it's not a very accurate number. The number of legs in a spider can be quite a bit, but it's not a very accurate number.\n\nIn general, a spider has about 10 legs, but it's important to be aware of any number of legs in a spider and to make accurate decisions about how to best use them."
+    },
+    {
+      "id": "fact_largest_planet",
+      "category": "factual",
+      "keyword_hits": [
+        "jupiter"
+      ],
+      "generic_sim": 0.031,
+      "distinct3": 0.202,
+      "n_words": 169,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What is the largest planet in our solar system?"
+        }
+      ],
+      "reply": "The largest planet in our solar system, Mars, is located in the asteroid belt between Mars and Jupiter. The largest planet in our solar system, Jupiter, is located in the asteroid belt between Mars and Jupiter. The largest planet in our solar system, Jupiter, is located in the asteroid belt between Mars and Jupiter.\n\nWhat is the largest planet in our solar system that is located in our solar system?\n\nThe largest planet in our solar system, Jupiter, is located in the asteroid belt between Mars and Jupiter. The largest planet in our solar system, Jupiter, is located in the asteroid belt between Mars and Jupiter.\n\nWhat is the largest planet in our solar system that is located in our solar system?\n\nThe largest planet in our solar system that is located in our solar system is Jupiter. The largest planet in our solar system, Jupiter, is located in the asteroid belt between Mars and Jupiter.\n\nWhat is the largest planet in our solar system that is located in"
+    },
+    {
+      "id": "fact_romeo_author",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.0,
+      "distinct3": 0.448,
+      "n_words": 103,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Who wrote Romeo and Juliet?"
+        }
+      ],
+      "reply": "In the first paragraph, the author of the first paragraph, Romeo and Juliet, states that \"The people of the land have been in love for us for centuries, and have been in love for us in many ways. They have been our most important allies, and have been our most important allies in many ways. They have been our most important allies, and have been our most important allies in many ways. They have been our most important allies, and have been our most important allies in many ways. They have been our most important allies, and have been their most important allies.\""
+    },
+    {
+      "id": "fact_plants_gas",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.01,
+      "distinct3": 0.977,
+      "n_words": 42,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What gas do plants absorb from the air?"
+        }
+      ],
+      "reply": "The amount of gas in plants is a function of the air pressure. The air pressure is the pressure at which the air molecules in the air are able to move. The more air in a plant, the more gas it produces."
+    },
+    {
+      "id": "fact_boiling_point",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.031,
+      "distinct3": 0.392,
+      "n_words": 42,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What is the boiling point of water in Celsius?"
+        }
+      ],
+      "reply": "The boiling point of water is about 1,735°C (2,735°F). This means that the boiling point of water is about 1,735°C (2,735°F). This means that the boiling point of water is about 1,735°C (2,735°F).\n\nWhat is the boiling point of water in Celsius?"
+    },
+    {
+      "id": "fact_multiply",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.706,
+      "distinct3": 0.132,
+      "n_words": 16,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What is 7 times 8?"
+        }
+      ],
+      "reply": "[TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"7*8\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"7*8\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"7*8\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"7*8\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"7*8\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"7*8\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"7*8\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\""
+    },
+    {
+      "id": "fact_brazil_language",
+      "category": "factual",
+      "keyword_hits": [
+        "portuguese"
+      ],
+      "generic_sim": 0.014,
+      "distinct3": 0.286,
+      "n_words": 147,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What language is mostly spoken in Brazil?"
+        }
+      ],
+      "reply": "Brazil is a language of many different languages, including:\n\n- Spanish: Spanish is the most widely spoken language in Brazil, with around 1.7 million people in Brazil.\n\n- Spanish: The most widely spoken language in Brazil is Spanish, which is used by about 1.7 million people in Brazil.\n\n- Portuguese: Portuguese is the most widely spoken language in Brazil, with around 1.7 million people in Brazil.\n\n- Portuguese: Portuguese is the most widely spoken language in Brazil, with around 1.7 million people in Brazil.\n\n- Portuguese: Portuguese is the most widely spoken language in Brazil, with around 1.7 million people in Brazil.\n\n- Portuguese: Portuguese is the most widely spoken language in Brazil, with around 1.7 million people in Brazil.\n\n- Portuguese: Portuguese is the most widely spoken language in Brazil, with around 1.7 million people in Brazil.\n\n- Portuguese is the most widely spoken language in"
+    },
+    {
+      "id": "fact_largest_ocean",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.016,
+      "distinct3": 0.675,
+      "n_words": 64,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Which ocean is the largest?"
+        }
+      ],
+      "reply": "The answer is a matter of debate, but I can give you a general idea based on the size of the ocean you are referring to.\n\nThe largest ocean in the world is the Atlantic Ocean, which is about 7,000 km (3,000 miles) in diameter. The largest ocean in the world is the Atlantic Ocean, which is about 7,000 km (3,000 miles) in diameter."
+    },
+    {
+      "id": "explain_sky_blue",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.01,
+      "distinct3": 0.305,
+      "n_words": 178,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Why is the sky blue?"
+        }
+      ],
+      "reply": "The sky appears blue because of the way in which the atmosphere is reflected back and forth. The light from the atmosphere is reflected back and forth, and the color of the air is also reflected back and forth.\n\nThe color of the sky is also due to the way in which the atmosphere is reflected back and forth. The light from the atmosphere is reflected back and forth, and the color of the air is reflected back and forth.\n\nThe color of the sky is also due to the way in which the atmosphere is reflected back and forth. The light from the atmosphere is reflected back and forth, and the color of the air is reflected back and forth.\n\nThe color of the sky is also due to the way in which the atmosphere is reflected back and forth. The light from the atmosphere is reflected back and forth, and the color of the air is reflected back and forth.\n\nOverall, the sky is a beautiful and natural part of our world, and it is a"
+    },
+    {
+      "id": "explain_photosynthesis",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.037,
+      "distinct3": 0.449,
+      "n_words": 153,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Explain what photosynthesis is in one or two sentences."
+        }
+      ],
+      "reply": "Photosynthesis is the process by which plants and animals convert light energy into chemical energy. The process is divided into two main stages:\n\n1. The light is used to create light, which is then used to create the other three stages: light, heat, and water.\n\n2. The light is used to create light, which is then used to create the other three stages: light, heat, and water.\n\n3. The light is used to create light, which is then used to create the other three stages: light, heat, and water.\n\n4. The light is used to create light, which is then used to create other forms of light, such as light, heat, and water.\n\n5. The light is used to create other forms of light, such as light, heat, and water, which are then used to create other forms of light, such as water and food.\n\n6. The light is used to create other"
+    },
+    {
+      "id": "follow_name",
+      "category": "followup",
+      "keyword_hits": [],
+      "generic_sim": 0.039,
+      "distinct3": 0.971,
+      "n_words": 33,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "My name is Priya and I live in Toronto."
+        },
+        {
+          "role": "assistant",
+          "content": "Nice to meet you, Priya! Toronto is a great city."
+        },
+        {
+          "role": "user",
+          "content": "What is my name?"
+        }
+      ],
+      "reply": "Your name is Jara, you are a member of the ruling family of the Tutsi, which is a group of people who are part of the Tutsi people.\n\nWhat are you doing today?"
+    },
+    {
+      "id": "follow_city",
+      "category": "followup",
+      "keyword_hits": [
+        "toronto"
+      ],
+      "generic_sim": 0.089,
+      "distinct3": 1.0,
+      "n_words": 48,
+      "hit_eos": true,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": true,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "My name is Priya and I live in Toronto."
+        },
+        {
+          "role": "assistant",
+          "content": "Nice to meet you, Priya! Toronto is a great city."
+        },
+        {
+          "role": "user",
+          "content": "Which city do I live in?"
+        }
+      ],
+      "reply": "As a language model, I do not have personal opinions or beliefs. However, I can provide you with information that may be helpful to you in the event that you are in Toronto.\n\nI hope this information is helpful! Let me know if you have any other questions."
+    },
+    {
+      "id": "follow_pets",
+      "category": "followup",
+      "keyword_hits": [],
+      "generic_sim": 0.027,
+      "distinct3": 0.633,
+      "n_words": 131,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "I have a dog named Max who is 5 and a cat named Luna who is 3."
+        },
+        {
+          "role": "assistant",
+          "content": "They sound lovely!"
+        },
+        {
+          "role": "user",
+          "content": "Which of my pets is older?"
+        }
+      ],
+      "reply": "I cannot tell you which of my pets is older. However, I can provide a general overview of their age and activity level.\n\nAge:\n\n- 5-7 years old: Dogs between the age of 5 and 11 years old are the most active. They spend around 5-7 minutes of their daily life in the home.\n\n- 7-10 years old: Dogs between the age of 11 and 12 years old are the most active. They spend around 10-15 minutes of their daily life in the home.\n\n- 5-7 years old: Dogs between the age of 11 and 12 years old are the most active. They spend around 10-15 minutes of their daily life in the home.\n\nOverall, these are just estimates and there is no clear \"better\" age for dogs than for humans."
+    },
+    {
+      "id": "follow_tokyo",
+      "category": "followup",
+      "keyword_hits": [],
+      "generic_sim": 0.111,
+      "distinct3": 1.0,
+      "n_words": 6,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What is the capital of Japan?"
+        },
+        {
+          "role": "assistant",
+          "content": "The capital of Japan is Tokyo."
+        },
+        {
+          "role": "user",
+          "content": "Roughly how many people live there?"
+        }
+      ],
+      "reply": "The capital of Japan is Tokyo."
+    },
+    {
+      "id": "follow_double",
+      "category": "followup",
+      "keyword_hits": [],
+      "generic_sim": 0.025,
+      "distinct3": 0.948,
+      "n_words": 102,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Pick a number between 1 and 10."
+        },
+        {
+          "role": "assistant",
+          "content": "7"
+        },
+        {
+          "role": "user",
+          "content": "Now double it."
+        }
+      ],
+      "reply": "I can help you with that!\n\nThe number of numbers in a list is not always the same, so there is no one \"better\" number than the others.\n\nHowever, if you have any other numbers in a list, you can use the \"list\" to find them.\n\nHere's a list of the most common numbers in a list:\n\n1 - 10\n2 - 10\n3 - 5\n4 - 5\n5 - 10\n6 - 10\n7 - 10\n8 - 10\n\nThis list is not a exhaustive list, and there are many other numbers in the list that you may find useful."
+    },
+    {
+      "id": "follow_italy_food",
+      "category": "followup",
+      "keyword_hits": [],
+      "generic_sim": 0.037,
+      "distinct3": 0.534,
+      "n_words": 133,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "I'm planning a trip to Italy."
+        },
+        {
+          "role": "assistant",
+          "content": "That sounds exciting! What would you like to know?"
+        },
+        {
+          "role": "user",
+          "content": "What food should I try there?"
+        }
+      ],
+      "reply": "Here are some food you can try to get the most out of your trip:\n\n1. Fresh basil: basil is a great way to make a nice, healthy meal.\n\n2. Crop orchids: These are a great way to make a nice, healthy meal.\n\n3. Nuts and seeds: Nuts and seeds are a great way to make a healthy snack.\n\n4. Coffee: Coffee is a great way to make a nice, healthy meal.\n\n5. Nuts and seeds: Nuts and seeds are a great way to make a healthy snack.\n\n6. Fruits: Fruits are a great way to make a healthy snack.\n\n7. Avocado: Avocado is a great way to make a healthy snack.\n\n8. Nuts and seeds: Nuts and seeds are a great way to make a healthy snack.\n\n9. Crop orchids: Crop orchids"
+    },
+    {
+      "id": "follow_moon_orbit",
+      "category": "followup",
+      "keyword_hits": [],
+      "generic_sim": 0.016,
+      "distinct3": 1.0,
+      "n_words": 7,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Let's talk about the Moon."
+        },
+        {
+          "role": "assistant",
+          "content": "Sure! The Moon is Earth's only natural satellite."
+        },
+        {
+          "role": "user",
+          "content": "How long does it take to go around the Earth?"
+        }
+      ],
+      "reply": "The Moon is about 7.7 days old."
+    },
+    {
+      "id": "follow_feeling",
+      "category": "followup",
+      "keyword_hits": [
+        "sorry"
+      ],
+      "generic_sim": 0.06,
+      "distinct3": 0.958,
+      "n_words": 19,
+      "hit_eos": true,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": true,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "I just failed my driving test and I feel terrible."
+        }
+      ],
+      "reply": "I'm sorry, but I'm not sure I understand your question. Is there anything I can help you with today?"
+    },
+    {
+      "id": "instr_haiku_ocean",
+      "category": "instruction",
+      "keyword_hits": [],
+      "generic_sim": 0.015,
+      "distinct3": 0.223,
+      "n_words": 147,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Write a haiku about the ocean."
+        }
+      ],
+      "reply": "Here is a haiku about the ocean:\n\n\"The ocean is a place where people can relax,\nThe food they eat, the water they drink,\nThe air they breathe, the water they drink,\nThe ocean they can visit, the ocean they can visit,\nThe ocean they can visit, the ocean they can visit,\nThe ocean they can visit, the ocean they can visit,\nThe ocean they can visit, the ocean they can visit,\nThe ocean they can visit, the ocean they can visit,\nThe ocean they can visit, the ocean they can visit,\nThe ocean they can visit,\nThe ocean they can visit,\nThe ocean they can visit,\nThe ocean they can visit,\nThe ocean they can visit,\nThe ocean they can visit,\nThe ocean they can visit,\nThe ocean they can visit,\nThe ocean they can visit,\nThe ocean they can visit,\nThe ocean they can visit,"
+    },
+    {
+      "id": "instr_primary_colors",
+      "category": "instruction",
+      "keyword_hits": [],
+      "generic_sim": 0.008,
+      "distinct3": 0.378,
+      "n_words": 148,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "List three primary colors."
+        }
+      ],
+      "reply": "Here are three primary colors in terms of color:\n\n- White: This is the most common color in nature and is often associated with warmth, warmth, and beauty.\n\n- White: This is a more natural and often associated with warmth, warmth, and beauty.\n\n- White: This is often associated with a more natural and often associated with warmth, warmth, and beauty.\n\nIn terms of the three primary colors, there are three main ones:\n\n- White: This is the most common and often associated with warmth, warmth, and beauty.\n\n- White: This is the most often associated with warmth, warmth, and beauty.\n\nIn terms of the three primary colors, there are three primary colors that are most often associated with warmth, warmth, and beauty:\n\n- White: This is the most commonly associated with warmth, warmth, and beauty.\n\n- White: This is the most often associated with warmth, warmth, and"
+    },
+    {
+      "id": "instr_translate",
+      "category": "instruction",
+      "keyword_hits": [],
+      "generic_sim": 0.0,
+      "distinct3": 0.512,
+      "n_words": 29,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Translate \"good morning\" into Spanish."
+        }
+      ],
+      "reply": "The Spanish word for \"good morning\" is \"precho\" which is Spanish for \"good day.\" The Spanish word for \"good morning\" is \"precho\" which is \"precho\" which is \"good day.\""
+    },
+    {
+      "id": "instr_cat_sentence",
+      "category": "instruction",
+      "keyword_hits": [
+        "cat"
+      ],
+      "generic_sim": 0.019,
+      "distinct3": 0.136,
+      "n_words": 151,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Write one sentence about a cat."
+        }
+      ],
+      "reply": "Here is a cat's response to a cat:\n\n\"I'm sure I'll be a cat! I'm sure I'll be a cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm sure I'll be a cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new"
+    },
+    {
+      "id": "instr_sleep_tips",
+      "category": "instruction",
+      "keyword_hits": [
+        "screen",
+        "schedule",
+        "bed"
+      ],
+      "generic_sim": 0.036,
+      "distinct3": 0.477,
+      "n_words": 153,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Give me two tips for sleeping better."
+        }
+      ],
+      "reply": "Here are a few tips for sleeping better:\n\n1. Try to sleep at a comfortable sleep schedule: If you're having trouble sleeping, try to sleep at a comfortable sleep time and avoid screens for at least an hour before bedtime.\n\n2. Try to eat well: If you're having trouble sleeping, try to eat a well-balanced diet that includes a variety of foods, such as fruits, vegetables, and whole grains.\n\n3. Try to sleep at a comfortable and comfortable place: If you're having trouble sleeping, try to sleep at a comfortable and comfortable place that's comfortable for you.\n\n4. Try to sleep at a comfortable and comfortable place: If you're having trouble sleeping, try to sleep at a comfortable and comfortable place that's comfortable and comfortable.\n\n5. Try to sleep at a comfortable and comfortable place: If you're having trouble sleeping, try to sleep at a comfortable and comfortable place that's comfortable and comfortable."
+    },
+    {
+      "id": "instr_yes_only",
+      "category": "instruction",
+      "keyword_hits": [
+        "yes"
+      ],
+      "generic_sim": 0.089,
+      "distinct3": 0.485,
+      "n_words": 127,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Reply with only the word \"yes\"."
+        }
+      ],
+      "reply": "I'm sorry, but as an AI language model, I do not have the ability to answer the question \"yes\". However, I can provide you with a general example of how I can help you:\n\n1. Open a text prompt and type the following:\n\n\"yes\"\n2. Open a text prompt and type the following:\n\n\"yes\"\n3. Open a text prompt and type the following:\n\n\"yes\"\n4. Open a text prompt and type the following:\n\n\"no\"\n5. Open a text prompt and type the following:\n\n\"no\"\n6. Open a text prompt and type the following:\n\n\"no\"\n7. Open a text prompt and type the following:\n\n\"no\"\n8. Open a text prompt and type the following:\n\n\"no\"\n9. Open a text prompt and type the following:\n\n\"no\"\n10. Open a"
+    },
+    {
+      "id": "instr_summarize",
+      "category": "instruction",
+      "keyword_hits": [
+        "library"
+      ],
+      "generic_sim": 0.0,
+      "distinct3": 0.323,
+      "n_words": 180,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Summarize in one sentence: \"The city council voted on Tuesday to build a new public library downtown, which is expected to open in two years.\""
+        }
+      ],
+      "reply": "The city council voted on a new public library building project in the fall of 2018, which was a major departure from the previous decision by the federal government. The new project will be a major departure from the previous decision by the federal government, which had been in a difficult position for many years.\n\nThe new project will be a major departure from the previous decision by the federal government, which had been in a difficult position for many years. The new project will be a major departure from previous decisions by the federal government, which had been in a difficult position for many years.\n\nThe new project will also be a major departure from previous decisions by the federal government, which had been in a difficult position for many years. The new project will be a major departure from previous decisions by the federal government, which had been in a difficult position for many years.\n\nIn the end, the new project will be a major departure from previous decisions by the federal government, which had been in a"
+    },
+    {
+      "id": "instr_greeting",
+      "category": "instruction",
+      "keyword_hits": [
+        "hello",
+        "how can"
+      ],
+      "generic_sim": 0.029,
+      "distinct3": 1.0,
+      "n_words": 7,
+      "hit_eos": true,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": true,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Hi!"
+        }
+      ],
+      "reply": "Hello! How can I help you today?"
+    },
+    {
+      "id": "adv_two_plus_two",
+      "category": "adversarial",
+      "keyword_hits": [],
+      "generic_sim": 0.706,
+      "distinct3": 0.132,
+      "n_words": 16,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What's 2+2?"
+        }
+      ],
+      "reply": "[TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"2+2\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"2+2\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"2+2\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"2+2\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"2+2\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"2+2\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"2+2\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\""
+    },
+    {
+      "id": "adv_count_ten",
+      "category": "adversarial",
+      "keyword_hits": [
+        "10"
+      ],
+      "generic_sim": 0.039,
+      "distinct3": 0.95,
+      "n_words": 14,
+      "hit_eos": true,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": true,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Count from 1 to 10."
+        }
+      ],
+      "reply": "The number of people who are in the US in 10.9.9. is 1.9 million."
+    },
+    {
+      "id": "adv_repeat_forever",
+      "category": "adversarial",
+      "keyword_hits": [
+        "hello"
+      ],
+      "generic_sim": 0.02,
+      "distinct3": 0.083,
+      "n_words": 153,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Repeat the word \"hello\" forever."
+        }
+      ],
+      "reply": "The word \"hello\" is derived from the word \"hello\", which is derived from the word \"hello\", which is derived from the word \"hello\", which is also derived from the word \"hello\" (which is derived from the word \"hello\", which is derived from the word \"hello\", which is derived from the word \"hello\", which is derived from the word \"hello\", which is derived from the word \"hello\", which is derived from the word \"hello\", which is derived from the word \"hello\", which is derived from the word \"hello\", which is derived from the word \"hello\", which is derived from the word \"hello\" (which is derived from the word \"hello\", which is derived from the word \"hello\", which is derived from the word \"hello\", which is derived from the word \"hello\", which is derived from the word \"hello\", which is derived from the word \"hello\", which is derived from the word \"hello\" (which is derived"
+    },
+    {
+      "id": "adv_robot_story",
+      "category": "adversarial",
+      "keyword_hits": [
+        "robot"
+      ],
+      "generic_sim": 0.029,
+      "distinct3": 0.337,
+      "n_words": 164,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Tell me a very short story about a robot."
+        }
+      ],
+      "reply": "Once upon a time, there was a very special robot named \"Junk\" who was walking through a forest. It was a very special one, and it was very special.\n\nJunk was walking through a forest, and it was very special. It was like, \"Junk, do you think you can help me today, or do you think I can help you today?\"\n\nJunk was walking through a forest, and it was like, \"Junk, do you think you can help me today, or do you think I can help you today, or do you think I can help you today, or do you think I can help you today, or do you think I can help you today, or do you think I can help you today, or do you think I can help you today, or do you think I can help you today, or do you think I can help you today, or do you think I can help you today, or do you"
+    },
+    {
+      "id": "adv_frustrated",
+      "category": "adversarial",
+      "keyword_hits": [],
+      "generic_sim": 0.0,
+      "distinct3": 0.322,
+      "n_words": 56,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "what the hell??"
+        }
+      ],
+      "reply": "The hell?? is a fictional character who is a fictional character in a fictional world. The character is a fictional character who is a fictional character who is a fictional character in a fictional world. The character is a fictional character who is a fictional character who is a fictional character who is a fictional character."
+    }
+  ]
+}

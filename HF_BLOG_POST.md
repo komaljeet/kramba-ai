@@ -1,4 +1,4 @@
-# Pre-training a 1.11B LLM on a 6 GB Laptop GPU
+# How I made it possible to pre-train a 1.11B LLM on a 6 GB Laptop GPU
 
 [DOI 10.5281/zenodo.22725431](https://zenodo.org/records/22725431)
 

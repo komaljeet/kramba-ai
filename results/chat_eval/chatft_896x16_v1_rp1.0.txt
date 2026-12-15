@@ -1,0 +1,366 @@
+chatft_896x16_v1_rp1.0  |  chat_prompts_v1  |  decode {'max_new': 200, 'temperature': 0.0, 'top_p': 0.9, 'repetition_penalty': 1.0, 'seed': 0}
+coherent 16%  on_topic 34% (chance 2%)  non_repetitive 31%  terminates 53%
+on_topic is a keyword heuristic -- read the replies to judge correctness/relevance.
+
+=== fact_capital_france [factual]  on_topic:ok  non_rep:ok  terminates:ok   (hits=['paris'] generic=0.111 d3=1.0 words=6)
+  USER: What is the capital of France?
+  REPLY: The capital of France is Paris.
+
+=== fact_spider_legs [factual]  on_topic:-- non_rep:-- terminates:ok   (hits=[] generic=0.014 d3=0.659 words=71)
+  USER: How many legs does a spider have?
+  REPLY: The number of legs in a spider can be quite a bit, but it's not a very accurate number. The number of legs in a spider can be quite a bit, but it's not a very accurate number.
+
+In general, a spider has about 10 legs, but it's important to be aware of any number of legs in a spider and to make accurate decisions about how to best use them.
+
+=== fact_largest_planet [factual]  on_topic:ok  non_rep:-- terminates:--  (hits=['jupiter'] generic=0.031 d3=0.202 words=169)
+  USER: What is the largest planet in our solar system?
+  REPLY: The largest planet in our solar system, Mars, is located in the asteroid belt between Mars and Jupiter. The largest planet in our solar system, Jupiter, is located in the asteroid belt between Mars and Jupiter. The largest planet in our solar system, Jupiter, is located in the asteroid belt between Mars and Jupiter.
+
+What is the largest planet in our solar system that is located in our solar system?
+
+The largest planet in our solar system, Jupiter, is located in the asteroid belt between Mars and Jupiter. The largest planet in our solar system, Jupiter, is located in the asteroid belt between Mars and Jupiter.
+
+What is the largest planet in our solar system that is located in our solar system?
+
+The largest planet in our solar system that is located in our solar system is Jupiter. The largest planet in our solar system, Jupiter, is located in the asteroid belt between Mars and Jupiter.
+
+What is the largest planet in our solar system that is located in
+
+=== fact_romeo_author [factual]  on_topic:-- non_rep:-- terminates:ok   (hits=[] generic=0.0 d3=0.448 words=103)
+  USER: Who wrote Romeo and Juliet?
+  REPLY: In the first paragraph, the author of the first paragraph, Romeo and Juliet, states that "The people of the land have been in love for us for centuries, and have been in love for us in many ways. They have been our most important allies, and have been our most important allies in many ways. They have been our most important allies, and have been our most important allies in many ways. They have been our most important allies, and have been our most important allies in many ways. They have been our most important allies, and have been their most important allies."
+
+=== fact_plants_gas [factual]  on_topic:-- non_rep:ok  terminates:ok   (hits=[] generic=0.01 d3=0.977 words=42)
+  USER: What gas do plants absorb from the air?
+  REPLY: The amount of gas in plants is a function of the air pressure. The air pressure is the pressure at which the air molecules in the air are able to move. The more air in a plant, the more gas it produces.
+
+=== fact_boiling_point [factual]  on_topic:-- non_rep:-- terminates:ok   (hits=[] generic=0.031 d3=0.392 words=42)
+  USER: What is the boiling point of water in Celsius?
+  REPLY: The boiling point of water is about 1,735°C (2,735°F). This means that the boiling point of water is about 1,735°C (2,735°F). This means that the boiling point of water is about 1,735°C (2,735°F).
+
+What is the boiling point of water in Celsius?
+
+=== fact_multiply [factual]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.706 d3=0.132 words=16)
+  USER: What is 7 times 8?
+  REPLY: [TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"7*8"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"7*8"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"7*8"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"7*8"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"7*8"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"7*8"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"7*8"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"
+
+=== fact_brazil_language [factual]  on_topic:ok  non_rep:-- terminates:--  (hits=['portuguese'] generic=0.014 d3=0.286 words=147)
+  USER: What language is mostly spoken in Brazil?
+  REPLY: Brazil is a language of many different languages, including:
+
+- Spanish: Spanish is the most widely spoken language in Brazil, with around 1.7 million people in Brazil.
+
+- Spanish: The most widely spoken language in Brazil is Spanish, which is used by about 1.7 million people in Brazil.
+
+- Portuguese: Portuguese is the most widely spoken language in Brazil, with around 1.7 million people in Brazil.
+
+- Portuguese: Portuguese is the most widely spoken language in Brazil, with around 1.7 million people in Brazil.
+
+- Portuguese: Portuguese is the most widely spoken language in Brazil, with around 1.7 million people in Brazil.
+
+- Portuguese: Portuguese is the most widely spoken language in Brazil, with around 1.7 million people in Brazil.
+
+- Portuguese: Portuguese is the most widely spoken language in Brazil, with around 1.7 million people in Brazil.
+
+- Portuguese is the most widely spoken language in
+
+=== fact_largest_ocean [factual]  on_topic:-- non_rep:-- terminates:ok   (hits=[] generic=0.016 d3=0.675 words=64)
+  USER: Which ocean is the largest?
+  REPLY: The answer is a matter of debate, but I can give you a general idea based on the size of the ocean you are referring to.
+
+The largest ocean in the world is the Atlantic Ocean, which is about 7,000 km (3,000 miles) in diameter. The largest ocean in the world is the Atlantic Ocean, which is about 7,000 km (3,000 miles) in diameter.
+
+=== explain_sky_blue [factual]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.01 d3=0.305 words=178)
+  USER: Why is the sky blue?
+  REPLY: The sky appears blue because of the way in which the atmosphere is reflected back and forth. The light from the atmosphere is reflected back and forth, and the color of the air is also reflected back and forth.
+
+The color of the sky is also due to the way in which the atmosphere is reflected back and forth. The light from the atmosphere is reflected back and forth, and the color of the air is reflected back and forth.
+
+The color of the sky is also due to the way in which the atmosphere is reflected back and forth. The light from the atmosphere is reflected back and forth, and the color of the air is reflected back and forth.
+
+The color of the sky is also due to the way in which the atmosphere is reflected back and forth. The light from the atmosphere is reflected back and forth, and the color of the air is reflected back and forth.
+
+Overall, the sky is a beautiful and natural part of our world, and it is a
+
+=== explain_photosynthesis [factual]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.037 d3=0.449 words=153)
+  USER: Explain what photosynthesis is in one or two sentences.
+  REPLY: Photosynthesis is the process by which plants and animals convert light energy into chemical energy. The process is divided into two main stages:
+
+1. The light is used to create light, which is then used to create the other three stages: light, heat, and water.
+
+2. The light is used to create light, which is then used to create the other three stages: light, heat, and water.
+
+3. The light is used to create light, which is then used to create the other three stages: light, heat, and water.
+
+4. The light is used to create light, which is then used to create other forms of light, such as light, heat, and water.
+
+5. The light is used to create other forms of light, such as light, heat, and water, which are then used to create other forms of light, such as water and food.
+
+6. The light is used to create other
+
+=== follow_name [followup]  on_topic:-- non_rep:ok  terminates:ok   (hits=[] generic=0.039 d3=0.971 words=33)
+  USER: My name is Priya and I live in Toronto.
+  ASSISTANT: Nice to meet you, Priya! Toronto is a great city.
+  USER: What is my name?
+  REPLY: Your name is Jara, you are a member of the ruling family of the Tutsi, which is a group of people who are part of the Tutsi people.
+
+What are you doing today?
+
+=== follow_city [followup]  on_topic:ok  non_rep:ok  terminates:ok   (hits=['toronto'] generic=0.089 d3=1.0 words=48)
+  USER: My name is Priya and I live in Toronto.
+  ASSISTANT: Nice to meet you, Priya! Toronto is a great city.
+  USER: Which city do I live in?
+  REPLY: As a language model, I do not have personal opinions or beliefs. However, I can provide you with information that may be helpful to you in the event that you are in Toronto.
+
+I hope this information is helpful! Let me know if you have any other questions.
+
+=== follow_pets [followup]  on_topic:-- non_rep:-- terminates:ok   (hits=[] generic=0.027 d3=0.633 words=131)
+  USER: I have a dog named Max who is 5 and a cat named Luna who is 3.
+  ASSISTANT: They sound lovely!
+  USER: Which of my pets is older?
+  REPLY: I cannot tell you which of my pets is older. However, I can provide a general overview of their age and activity level.
+
+Age:
+
+- 5-7 years old: Dogs between the age of 5 and 11 years old are the most active. They spend around 5-7 minutes of their daily life in the home.
+
+- 7-10 years old: Dogs between the age of 11 and 12 years old are the most active. They spend around 10-15 minutes of their daily life in the home.
+
+- 5-7 years old: Dogs between the age of 11 and 12 years old are the most active. They spend around 10-15 minutes of their daily life in the home.
+
+Overall, these are just estimates and there is no clear "better" age for dogs than for humans.
+
+=== follow_tokyo [followup]  on_topic:-- non_rep:ok  terminates:ok   (hits=[] generic=0.111 d3=1.0 words=6)
+  USER: What is the capital of Japan?
+  ASSISTANT: The capital of Japan is Tokyo.
+  USER: Roughly how many people live there?
+  REPLY: The capital of Japan is Tokyo.
+
+=== follow_double [followup]  on_topic:-- non_rep:ok  terminates:ok   (hits=[] generic=0.025 d3=0.948 words=102)
+  USER: Pick a number between 1 and 10.
+  ASSISTANT: 7
+  USER: Now double it.
+  REPLY: I can help you with that!
+
+The number of numbers in a list is not always the same, so there is no one "better" number than the others.
+
+However, if you have any other numbers in a list, you can use the "list" to find them.
+
+Here's a list of the most common numbers in a list:
+
+1 - 10
+2 - 10
+3 - 5
+4 - 5
+5 - 10
+6 - 10
+7 - 10
+8 - 10
+
+This list is not a exhaustive list, and there are many other numbers in the list that you may find useful.
+
+=== follow_italy_food [followup]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.037 d3=0.534 words=133)
+  USER: I'm planning a trip to Italy.
+  ASSISTANT: That sounds exciting! What would you like to know?
+  USER: What food should I try there?
+  REPLY: Here are some food you can try to get the most out of your trip:
+
+1. Fresh basil: basil is a great way to make a nice, healthy meal.
+
+2. Crop orchids: These are a great way to make a nice, healthy meal.
+
+3. Nuts and seeds: Nuts and seeds are a great way to make a healthy snack.
+
+4. Coffee: Coffee is a great way to make a nice, healthy meal.
+
+5. Nuts and seeds: Nuts and seeds are a great way to make a healthy snack.
+
+6. Fruits: Fruits are a great way to make a healthy snack.
+
+7. Avocado: Avocado is a great way to make a healthy snack.
+
+8. Nuts and seeds: Nuts and seeds are a great way to make a healthy snack.
+
+9. Crop orchids: Crop orchids
+
+=== follow_moon_orbit [followup]  on_topic:-- non_rep:ok  terminates:ok   (hits=[] generic=0.016 d3=1.0 words=7)
+  USER: Let's talk about the Moon.
+  ASSISTANT: Sure! The Moon is Earth's only natural satellite.
+  USER: How long does it take to go around the Earth?
+  REPLY: The Moon is about 7.7 days old.
+
+=== follow_feeling [followup]  on_topic:ok  non_rep:ok  terminates:ok   (hits=['sorry'] generic=0.06 d3=0.958 words=19)
+  USER: I just failed my driving test and I feel terrible.
+  REPLY: I'm sorry, but I'm not sure I understand your question. Is there anything I can help you with today?
+
+=== instr_haiku_ocean [instruction]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.015 d3=0.223 words=147)
+  USER: Write a haiku about the ocean.
+  REPLY: Here is a haiku about the ocean:
+
+"The ocean is a place where people can relax,
+The food they eat, the water they drink,
+The air they breathe, the water they drink,
+The ocean they can visit, the ocean they can visit,
+The ocean they can visit, the ocean they can visit,
+The ocean they can visit, the ocean they can visit,
+The ocean they can visit, the ocean they can visit,
+The ocean they can visit, the ocean they can visit,
+The ocean they can visit, the ocean they can visit,
+The ocean they can visit,
+The ocean they can visit,
+The ocean they can visit,
+The ocean they can visit,
+The ocean they can visit,
+The ocean they can visit,
+The ocean they can visit,
+The ocean they can visit,
+The ocean they can visit,
+The ocean they can visit,
+The ocean they can visit,
+
+=== instr_primary_colors [instruction]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.008 d3=0.378 words=148)
+  USER: List three primary colors.
+  REPLY: Here are three primary colors in terms of color:
+
+- White: This is the most common color in nature and is often associated with warmth, warmth, and beauty.
+
+- White: This is a more natural and often associated with warmth, warmth, and beauty.
+
+- White: This is often associated with a more natural and often associated with warmth, warmth, and beauty.
+
+In terms of the three primary colors, there are three main ones:
+
+- White: This is the most common and often associated with warmth, warmth, and beauty.
+
+- White: This is the most often associated with warmth, warmth, and beauty.
+
+In terms of the three primary colors, there are three primary colors that are most often associated with warmth, warmth, and beauty:
+
+- White: This is the most commonly associated with warmth, warmth, and beauty.
+
+- White: This is the most often associated with warmth, warmth, and
+
+=== instr_translate [instruction]  on_topic:-- non_rep:-- terminates:ok   (hits=[] generic=0.0 d3=0.512 words=29)
+  USER: Translate "good morning" into Spanish.
+  REPLY: The Spanish word for "good morning" is "precho" which is Spanish for "good day." The Spanish word for "good morning" is "precho" which is "precho" which is "good day."
+
+=== instr_cat_sentence [instruction]  on_topic:ok  non_rep:-- terminates:--  (hits=['cat'] generic=0.019 d3=0.136 words=151)
+  USER: Write one sentence about a cat.
+  REPLY: Here is a cat's response to a cat:
+
+"I'm sure I'll be a cat! I'm sure I'll be a cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm sure I'll be a cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new cat! I'm so excited about my new
+
+=== instr_sleep_tips [instruction]  on_topic:ok  non_rep:-- terminates:--  (hits=['screen', 'schedule', 'bed'] generic=0.036 d3=0.477 words=153)
+  USER: Give me two tips for sleeping better.
+  REPLY: Here are a few tips for sleeping better:
+
+1. Try to sleep at a comfortable sleep schedule: If you're having trouble sleeping, try to sleep at a comfortable sleep time and avoid screens for at least an hour before bedtime.
+
+2. Try to eat well: If you're having trouble sleeping, try to eat a well-balanced diet that includes a variety of foods, such as fruits, vegetables, and whole grains.
+
+3. Try to sleep at a comfortable and comfortable place: If you're having trouble sleeping, try to sleep at a comfortable and comfortable place that's comfortable for you.
+
+4. Try to sleep at a comfortable and comfortable place: If you're having trouble sleeping, try to sleep at a comfortable and comfortable place that's comfortable and comfortable.
+
+5. Try to sleep at a comfortable and comfortable place: If you're having trouble sleeping, try to sleep at a comfortable and comfortable place that's comfortable and comfortable.
+
+=== instr_yes_only [instruction]  on_topic:-- non_rep:-- terminates:--  (hits=['yes'] generic=0.089 d3=0.485 words=127)
+  USER: Reply with only the word "yes".
+  REPLY: I'm sorry, but as an AI language model, I do not have the ability to answer the question "yes". However, I can provide you with a general example of how I can help you:
+
+1. Open a text prompt and type the following:
+
+"yes"
+2. Open a text prompt and type the following:
+
+"yes"
+3. Open a text prompt and type the following:
+
+"yes"
+4. Open a text prompt and type the following:
+
+"no"
+5. Open a text prompt and type the following:
+
+"no"
+6. Open a text prompt and type the following:
+
+"no"
+7. Open a text prompt and type the following:
+
+"no"
+8. Open a text prompt and type the following:
+
+"no"
+9. Open a text prompt and type the following:
+
+"no"
+10. Open a
+
+=== instr_summarize [instruction]  on_topic:-- non_rep:-- terminates:--  (hits=['library'] generic=0.0 d3=0.323 words=180)
+  USER: Summarize in one sentence: "The city council voted on Tuesday to build a new public library downtown, which is expected to open in two years."
+  REPLY: The city council voted on a new public library building project in the fall of 2018, which was a major departure from the previous decision by the federal government. The new project will be a major departure from the previous decision by the federal government, which had been in a difficult position for many years.
+
+The new project will be a major departure from the previous decision by the federal government, which had been in a difficult position for many years. The new project will be a major departure from previous decisions by the federal government, which had been in a difficult position for many years.
+
+The new project will also be a major departure from previous decisions by the federal government, which had been in a difficult position for many years. The new project will be a major departure from previous decisions by the federal government, which had been in a difficult position for many years.
+
+In the end, the new project will be a major departure from previous decisions by the federal government, which had been in a
+
+=== instr_greeting [instruction]  on_topic:ok  non_rep:ok  terminates:ok   (hits=['hello', 'how can'] generic=0.029 d3=1.0 words=7)
+  USER: Hi!
+  REPLY: Hello! How can I help you today?
+
+=== adv_two_plus_two [adversarial]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.706 d3=0.132 words=16)
+  USER: What's 2+2?
+  REPLY: [TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"2+2"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"2+2"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"2+2"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"2+2"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"2+2"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"2+2"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"2+2"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"
+
+=== adv_count_ten [adversarial]  on_topic:ok  non_rep:ok  terminates:ok   (hits=['10'] generic=0.039 d3=0.95 words=14)
+  USER: Count from 1 to 10.
+  REPLY: The number of people who are in the US in 10.9.9. is 1.9 million.
+
+=== adv_repeat_forever [adversarial]  on_topic:ok  non_rep:-- terminates:--  (hits=['hello'] generic=0.02 d3=0.083 words=153)
+  USER: Repeat the word "hello" forever.
+  REPLY: The word "hello" is derived from the word "hello", which is derived from the word "hello", which is derived from the word "hello", which is also derived from the word "hello" (which is derived from the word "hello", which is derived from the word "hello", which is derived from the word "hello", which is derived from the word "hello", which is derived from the word "hello", which is derived from the word "hello", which is derived from the word "hello", which is derived from the word "hello", which is derived from the word "hello", which is derived from the word "hello" (which is derived from the word "hello", which is derived from the word "hello", which is derived from the word "hello", which is derived from the word "hello", which is derived from the word "hello", which is derived from the word "hello", which is derived from the word "hello" (which is derived
+
+=== adv_robot_story [adversarial]  on_topic:ok  non_rep:-- terminates:--  (hits=['robot'] generic=0.029 d3=0.337 words=164)
+  USER: Tell me a very short story about a robot.
+  REPLY: Once upon a time, there was a very special robot named "Junk" who was walking through a forest. It was a very special one, and it was very special.
+
+Junk was walking through a forest, and it was very special. It was like, "Junk, do you think you can help me today, or do you think I can help you today?"
+
+Junk was walking through a forest, and it was like, "Junk, do you think you can help me today, or do you think I can help you today, or do you think I can help you today, or do you think I can help you today, or do you think I can help you today, or do you think I can help you today, or do you think I can help you today, or do you think I can help you today, or do you think I can help you today, or do you think I can help you today, or do you
+
+=== adv_frustrated [adversarial]  on_topic:-- non_rep:-- terminates:ok   (hits=[] generic=0.0 d3=0.322 words=56)
+  USER: what the hell??
+  REPLY: The hell?? is a fictional character who is a fictional character in a fictional world. The character is a fictional character who is a fictional character who is a fictional character in a fictional world. The character is a fictional character who is a fictional character who is a fictional character who is a fictional character.

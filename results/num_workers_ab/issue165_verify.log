@@ -1,0 +1,104 @@
+W1023 20:01:56.841000 17360 .venv\Lib\site-packages\torch\_inductor\utils.py:1717] [1/0] Not enough SMs to use max_autotune_gemm mode
+
+======================================================================
+DATA — OpenAssistant instruction format
+======================================================================
+  Reading oasst1 from cache: C:\Users\komal/.cache/huggingface/datasets/OpenAssistant___oasst1\default\0.0.0\fdf72ae0827c1cda404aff25b6603abec9e3399b\oasst1-train.arrow
+  Reconstructed 200 conversations (lang=en) from 38,454 messages
+  Built 200 training examples (seq_len=512, skipped 0 with no assistant tokens)
+
+  Packing (Issue #132) — padding-free rows:
+    chat:   Packed 200 examples into 148 rows (1.35 ex/row, 1.35x fewer rows); padding waste 31.5% -> 7.4%
+
+======================================================================
+MODEL — loading base checkpoint
+======================================================================
+  Loaded checkpoints/pretrain_896x16_real/edge_conversational.pt (pre-trained to step 118116)
+  [--pack] enabled triton + megakernel scan on 14 DeltaNet blocks (required for the exact document-boundary state reset)
+  [--fast] TF32 + torch.compile on the training path (first steps are slow while it compiles)
+
+======================================================================
+FINE-TUNING
+======================================================================
+  Params: 174,043,993 | epochs: 1 | lr: 2e-05 | grad_accum: 4
+  Optimizer: Prodigy (NO tuned LR; Adam direction on 174,043,993 params; step size estimated)
+  Optimizer steps: 9 (9/epoch), warmup 0
+  ✓ Epoch 0 done — saved checkpoints/issue165_verify/smoke_out.pt
+
+  Fine-tuning complete: 9 steps, 0.4 min
+  peak VRAM: 5439 MiB allocated / 5806 MiB reserved of 6140 MiB card
+
+  Sample replies from the fine-tuned model:
+
+  USER: hi
+  ASSISTANT: i
+i
+i
+i
+i
+i
+i
+i
+i
+i
+i
+i
+i
+i
+i
+i
+i
+i
+i
+i
+i
+i
+i
+i
+i
+i
+i
+i
+i
+i
+
+
+  USER: What's 2+2?
+  ASSISTANT: What's 2+2?
+
+What's 2+2?
+
+What's 2+2?
+
+What's 2+2?
+
+What's 2+2?
+
+What's 2+2?
+
+What's 2+2?
+
+What's 2+
+
+  USER: What is the capital of France?
+  ASSISTANT: What is the capital of France?
+<|assistant|>
+What is the capital of France?
+<|assistant|>
+What is the capital of France?
+<|assistant|>
+What is the capital of France?
+<|assistant|>
+
+
+  USER: Write a haiku about the sea.
+  ASSISTANT: Write a haiku about the sea.
+<|assistant|>
+Write a haiku about the sea.
+<|assistant|>
+Write a haiku about the sea.
+<|assistant|>
+Write a haiku about the sea.
+<|ass
+
+✓ Saved fine-tuned model: checkpoints/issue165_verify/smoke_out.pt

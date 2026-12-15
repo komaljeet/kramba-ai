@@ -1,0 +1,330 @@
+[#163] --offload implies --block-coordinate; enabling it.
+[#163] --offload requires --grad-checkpoint; enabling it (offload evicts weights after the forward and relies on the recompute to bring them back).
+[--fast] Enabled recommended training stack: precision=bf16, tf32, triton-scan, megakernel-scan, fused-ternary, ternary-step-cache, fused-rmsnorm, num-workers=4
+TF32 matmul enabled (Issue #81): fp32 matmuls use TF32 on Ampere+ tensor cores.
+Seeded all RNGs with 0 (reproducible init + shuffling).
+======================================================================
+STEP 1 — HARDWARE SCAN
+======================================================================
+
+--- nvidia-smi ---
+Thu Oct 22 20:01:53 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 610.74                 KMD Version: 610.74        CUDA UMD Version: 13.3     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                  Driver-Model | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 4050 ...  WDDM  |   00000000:01:00.0 Off |                  N/A |
+| N/A   43C    P8              2W /   80W |     290MiB /   6141MiB |     11%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            7652    C+G   ...2txyewy\CrossDeviceResume.exe      N/A      |
+|    0   N/A  N/A            9272    C+G   ...8bbwe\PhoneExperienceHost.exe      N/A      |
+|    0   N/A  N/A           11944    C+G   ..._cw5n1h2txyewy\SearchHost.exe      N/A      |
+|    0   N/A  N/A           11968    C+G   ...y\StartMenuExperienceHost.exe      N/A      |
+|    0   N/A  N/A           13744    C+G   ...Free Download Manager\fdm.exe      N/A      |
+|    0   N/A  N/A           15716    C+G   ....0.4283.62\msedgewebview2.exe      N/A      |
+|    0   N/A  N/A           16732    C+G   ...App_cw5n1h2txyewy\LockApp.exe      N/A      |
+|    0   N/A  N/A           21212    C+G   ...ms\Microsoft VS Code\Code.exe      N/A      |
++-----------------------------------------------------------------------------------------+
+
+--- System RAM ---
+  Total RAM: 15.29 GB
+  Free RAM:  5.31 GB
+
+--- Torch Device Checks ---
+  GPU:              NVIDIA GeForce RTX 4050 Laptop GPU
+  VRAM total:       6.00 GB
+  VRAM free:        4.96 GB
+  bf16 supported:   True
+  Torch version:    2.12.1+cu126
+
+--- Chosen Settings (with reasoning) ---
+  d_model:       512  (reference dimension from README)
+  num_layers:    12  (depth for language understanding)
+  n_heads:       8  (standard head count for d=512)
+  batch_size:    4  (fits in VRAM with ternary compression)
+  seq_len:       512  (good context for conversational training)
+  grad_accum:    8  (effective batch = 32)
+  precision:     bf16  (RTX 4050 supports bf16)
+  Est. peak VRAM: ~3.3 GB (safe within 5.0 GB free)
+  Effective batch size: 32
+
+✓ Step 1 complete.
+
+  Loading GPT-2 tokenizer...
+  Tokenizer: gpt2 | vocab_size = 50257 | eos_token_id = 50256
+
+======================================================================
+STEP 2 — DATASET PIPELINE
+======================================================================
+
+Mix ratio: {'SlimPajama': 0.0, 'OpenAssistant': 0.0, 'WikiText-103': 0.0, 'FineWeb-Edu': 1.0}
+Sequence length: 4096
+Batch size: 1
+
+  Loading datasets from data_cache...
+
+  Preparing datasets (tokenize once -> memmap, flat RAM)...
+    SlimPajama cached: data_cache\slimpajama_en.txt (5157.9 MB)
+    Tokenizing SlimPajama (cap 500 MB)...
+    Tokenized cache hit: data_cache\tokenized\slimpajama.bin (129,128,993 tokens)
+    OpenAssistant cached: data_cache\oasst1.txt (44.1 MB)
+    Tokenizing OpenAssistant...
+    Tokenized cache hit: data_cache\tokenized\oasst.bin (15,724,872 tokens)
+    WikiText-103 not found locally, skipping
+    Tokenized cache hit: data_cache\tokenized\fineweb_edu.bin (6,642,451,492 tokens) -- skipping parquet extraction
+[data mix] total pretrain budget capped at 6,642,450,432 tokens (6.64B) by DATA VOLUME, not the mix ratio -- every available window from every source is already being used (1,621,692 total), none of them hit their max_repeat=3 limit. At the 20 tokens/param Chinchilla convention this project uses, that's enough for a ~332M-param model -- if you're targeting something bigger, download more data (proportionate to the current mix shares); adjusting the mix ratio alone will not raise this ceiling until raw volume grows enough for a source's repeat limit to become the active constraint instead.
+
+    Mixed dataset: 1,621,692 train samples (0 held-out val), seq_len=4096
+    Unique tokens on disk: 6,642,451,492  |  windows/source: [1621692]
+    Per-source (train): FineWeb-Edu=1,621,692 (100.0%)
+  Tokens: 6642451492
+  Samples: 1621692
+
+  DataLoader ready: batch_size=1
+✓ Step 2 complete.
+
+======================================================================
+STEP 3 — TRAINING CONFIGURATION
+======================================================================
+
+  use_deltanet:      False
+  precision:         bf16
+  batch_size:        1
+  grad_accum:        8 (effective batch = 8)
+  seq_len:           4096
+  d_model:           2048
+  num_layers:        24
+  n_heads:           64
+  optimizer:         muon (lr=0.0003, wd=0.01)
+  dropout:           0.0
+  schedule:          cosine LR, warmup 500 steps
+  checkpoint_every:  500 steps → checkpoints/pretrain_1b_profile_2026-10-22/
+  log_every:         50 steps (console + CSV)
+  resume:            auto-resume from checkpoints/pretrain_1b_profile_2026-10-22/ if checkpoint exists
+
+  Building EdgeHVN model (arch=hvn-hybrid)...
+  Hybrid block_plan: ['deltanet', 'deltanet', 'deltanet', 'deltanet', 'deltanet', 'deltanet', 'transformer', 'deltanet', 'deltanet', 'deltanet', 'deltanet', 'deltanet', 'deltanet', 'deltanet', 'deltanet', 'deltanet', 'deltanet', 'deltanet', 'transformer', 'deltanet', 'deltanet', 'deltanet', 'deltanet', 'deltanet'] (window=4096)
+  Architecture: hvn-hybrid  |  total params: 1,113,059,793
+  Applying ternary BitNet b1.58 weight quantization...
+  Ternary: replaced 166 nn.Linear layers with TernaryLinear (STE)
+  Excluded 45 gate/decoder layers
+  Offload ON: model stays CPU-resident; the BCD scheduler owns placement
+
+  Weight storage (dense fp32):  4245.99 MB
+  Weight storage (ternary):     930.75 MB
+  Compression ratio:            4.56x
+
+✓ Step 3 complete.
+
+======================================================================
+STEP 4 — PRE-TRAINING AUDIT
+======================================================================
+
+  [Check 1] DataLoader token shapes...
+    batch_src (source IDs): tensor([0])
+    batch_x shape: torch.Size([1, 4096]) (expected (1, 4096))
+    batch_y shape: torch.Size([1, 4096]) (expected (1, 4096))
+    batch_x dtype: torch.int64 (expected torch.long)
+    batch_x range: [8, 50210]
+    ✓ Shapes correct
+
+  [Check 2] Forward pass (EdgeHVN + DeltaNet + ternary)...
+    ⚠ Skipped under --block-coordinate: this check deepcopies the whole
+      model onto GPU and runs an UN-FROZEN backward pass across every
+      param, before BlockCoordinateScheduler exists to bound memory --
+      at large model sizes that alone can OOM a 6 GB card (Issue #112).
+      BCD's own per-block freeze already bounds real-training risk; any
+      real forward/backward issue will surface immediately on step 1.
+
+  [Check 3] Checkpoint save/load cycle...
+    ⚠ Skipped under --block-coordinate: this check rebuilds a SECOND full
+      EdgeHVN and moves it onto GPU alongside the real model (no BCD/freeze
+      applies here either) -- two full-precision weight copies resident at
+      once can OOM a 6 GB card at large sizes, same class of issue as Check 2
+      (Issue #112). The real training loop's own checkpoint saves/resumes
+      exercise this same code path, so a real problem still surfaces there.
+
+  ✓ All audit checks passed!
+✓ Step 4 complete.
+
+  Fused Triton scan enabled on 22 DeltaNet block(s) (#83).
+
+  Design B blockwise-recompute backward enabled on 22 DeltaNet block(s) (#96) -- ~1.05x faster step under --fast.
+
+  Fused ternary quantizer enabled on 166 TernaryLinear layer(s) (#154).
+
+  Fused RMSNorm enabled on 24 module(s).
+
+  Within-step ternary weight cache enabled on 166 TernaryLinear layer(s).
+
+  [profile] torch.profiler armed — skipping first ~12 compile-warmup steps.
+
+======================================================================
+STEP 5 — START TRAINING
+======================================================================
+
+  Model parameter count:     1,113,059,793
+  Ternary compression ratio: 4.56x
+  Dense fp32 weight size:     4245.99 MB
+  Ternary weight size:        930.75 MB
+  Optimizer: Muon (muon_lr=0.02 on 210 matrices / 1,009,516,544 params; AdamW aux lr=0.0003 / 103,543,249 params)
+  Block-coordinate-descent: 13 blocks (balanced partition), 100 steps/block, active='token_embedding'
+  CPU weight offload: ON (bf16 parked, prefetch on, cache=1 blocks)
+  Mixed-precision: BF16 (Issue #80)
+
+  Training for up to 60 steps (effective batch = 8)
+  Logging every 1 steps | Checkpoint every 30 steps
+----------------------------------------------------------------------
+  Step      1 (epoch 0)  |  Loss: 11.2236  |  PPL: 74880.02  |  LR: 0.000000  |  0.0 steps/s (1601 tok/s)  |  VRAM: 2.97/4.88 GB
+    Per-source: FineWeb-Edu: 11.2236 (n=8)
+  ⏱ Estimated 20.47s/step | ~614s per checkpoint interval
+  [vram] peak 81% of card — under the 85% spill threshold
+  Step      2 (epoch 0)  |  Loss: 11.2304  |  PPL: 75389.76  |  LR: 0.000040  |  0.1 steps/s (1750 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.2304 (n=8)
+  Step      3 (epoch 0)  |  Loss: 11.2312  |  PPL: 75446.58  |  LR: 0.000080  |  0.1 steps/s (1746 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.2312 (n=8)
+  Step      4 (epoch 0)  |  Loss: 11.2360  |  PPL: 75809.80  |  LR: 0.000120  |  0.1 steps/s (1743 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.2360 (n=8)
+  Step      5 (epoch 0)  |  Loss: 11.2320  |  PPL: 75508.63  |  LR: 0.000160  |  0.1 steps/s (1737 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.2320 (n=8)
+  Step      6 (epoch 0)  |  Loss: 11.2293  |  PPL: 75304.97  |  LR: 0.000200  |  0.1 steps/s (1739 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.2293 (n=8)
+  Step      7 (epoch 0)  |  Loss: 11.2294  |  PPL: 75309.07  |  LR: 0.000240  |  0.1 steps/s (1744 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.2294 (n=8)
+  Step      8 (epoch 0)  |  Loss: 11.2316  |  PPL: 75477.39  |  LR: 0.000280  |  0.1 steps/s (1742 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.2316 (n=8)
+  Step      9 (epoch 0)  |  Loss: 11.2278  |  PPL: 75192.09  |  LR: 0.000320  |  0.1 steps/s (1738 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.2278 (n=8)
+  Step     10 (epoch 0)  |  Loss: 11.2268  |  PPL: 75118.34  |  LR: 0.000360  |  0.1 steps/s (1745 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.2268 (n=8)
+  Step     11 (epoch 0)  |  Loss: 11.2255  |  PPL: 75017.40  |  LR: 0.000400  |  0.1 steps/s (1745 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.2255 (n=8)
+C:\Users\komal\Documents\Codes\kramba-ai\.venv\Lib\site-packages\torch\profiler\profiler.py:272: UserWarning: Warning: Profiler clears events at the end of each cycle.Only events from the current cycle will be reported.To keep events across cycles, set acc_events=True.
+  _warn_once(
+  Step     12 (epoch 0)  |  Loss: 11.2211  |  PPL: 74689.81  |  LR: 0.000440  |  0.1 steps/s (1743 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.2211 (n=8)
+  Step     13 (epoch 0)  |  Loss: 11.2047  |  PPL: 73476.26  |  LR: 0.000480  |  0.1 steps/s (1749 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.2047 (n=8)
+USDT:2026-10-22 20:06:48 10128:19124 C:\actions-runner\_work\pytorch\pytorch\third_party\kineto\libkineto\src\ActivityProfilerController.cpp:415] profiler_start
+  Step     14 (epoch 0)  |  Loss: 11.2086  |  PPL: 73762.64  |  LR: 0.000520  |  0.1 steps/s (1748 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.2086 (n=8)
+  Step     15 (epoch 0)  |  Loss: 11.2128  |  PPL: 74072.60  |  LR: 0.000560  |  0.1 steps/s (1748 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.2128 (n=8)
+  Step     16 (epoch 0)  |  Loss: 11.1981  |  PPL: 72990.31  |  LR: 0.000600  |  0.1 steps/s (1748 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.1981 (n=8)
+  Step     17 (epoch 0)  |  Loss: 11.2078  |  PPL: 73704.00  |  LR: 0.000640  |  0.1 steps/s (1749 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.2078 (n=8)
+  Step     18 (epoch 0)  |  Loss: 11.2079  |  PPL: 73707.86  |  LR: 0.000680  |  0.1 steps/s (1749 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.2079 (n=8)
+  Step     19 (epoch 0)  |  Loss: 11.1955  |  PPL: 72803.58  |  LR: 0.000720  |  0.1 steps/s (1743 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.1955 (n=8)
+  Step     20 (epoch 0)  |  Loss: 11.1884  |  PPL: 72283.46  |  LR: 0.000760  |  0.1 steps/s (1749 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.1884 (n=8)
+  Step     21 (epoch 0)  |  Loss: 11.1881  |  PPL: 72266.99  |  LR: 0.000800  |  0.1 steps/s (1748 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.1881 (n=8)
+  Step     22 (epoch 0)  |  Loss: 11.1905  |  PPL: 72436.80  |  LR: 0.000840  |  0.1 steps/s (1749 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.1905 (n=8)
+  Step     23 (epoch 0)  |  Loss: 11.1760  |  PPL: 71393.66  |  LR: 0.000880  |  0.1 steps/s (1749 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.1760 (n=8)
+  Step     24 (epoch 0)  |  Loss: 11.1622  |  PPL: 70415.55  |  LR: 0.000920  |  0.1 steps/s (1749 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.1622 (n=8)
+  Step     25 (epoch 0)  |  Loss: 11.1638  |  PPL: 70529.61  |  LR: 0.000960  |  0.1 steps/s (1749 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.1638 (n=8)
+  Step     26 (epoch 0)  |  Loss: 11.1563  |  PPL: 70003.90  |  LR: 0.001000  |  0.1 steps/s (1749 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.1563 (n=8)
+  Step     27 (epoch 0)  |  Loss: 11.1322  |  PPL: 68336.37  |  LR: 0.001040  |  0.1 steps/s (1749 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.1322 (n=8)
+  Step     28 (epoch 0)  |  Loss: 11.1484  |  PPL: 69451.64  |  LR: 0.001080  |  0.1 steps/s (1750 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.1484 (n=8)
+  Step     29 (epoch 0)  |  Loss: 11.1273  |  PPL: 68005.71  |  LR: 0.001120  |  0.1 steps/s (1749 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.1273 (n=8)
+  Step     30 (epoch 0)  |  Loss: 11.1385  |  PPL: 68768.70  |  LR: 0.001160  |  0.1 steps/s (1741 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.1385 (n=8)
+  ✓ Checkpoint saved: checkpoints/pretrain_1b_profile_2026-10-22\edge_conversational_step30.pt
+  Step     31 (epoch 0)  |  Loss: 11.1265  |  PPL: 67945.88  |  LR: 0.001200  |  0.0 steps/s (1505 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.1265 (n=8)
+  Step     32 (epoch 0)  |  Loss: 11.1300  |  PPL: 68189.76  |  LR: 0.001240  |  0.1 steps/s (1752 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.1300 (n=8)
+  Step     33 (epoch 0)  |  Loss: 11.1126  |  PPL: 67010.92  |  LR: 0.001280  |  0.1 steps/s (1752 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.1126 (n=8)
+  Step     34 (epoch 0)  |  Loss: 11.1084  |  PPL: 66730.70  |  LR: 0.001320  |  0.1 steps/s (1752 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.1084 (n=8)
+  Step     35 (epoch 0)  |  Loss: 11.1038  |  PPL: 66420.48  |  LR: 0.001360  |  0.1 steps/s (1751 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.1038 (n=8)
+  Step     36 (epoch 0)  |  Loss: 11.0738  |  PPL: 64457.72  |  LR: 0.001400  |  0.1 steps/s (1752 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.0738 (n=8)
+  Step     37 (epoch 0)  |  Loss: 11.0861  |  PPL: 65258.22  |  LR: 0.001440  |  0.1 steps/s (1751 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.0861 (n=8)
+  Step     38 (epoch 0)  |  Loss: 11.0798  |  PPL: 64849.13  |  LR: 0.001480  |  0.1 steps/s (1752 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.0798 (n=8)
+  Step     39 (epoch 0)  |  Loss: 11.0761  |  PPL: 64607.33  |  LR: 0.001520  |  0.1 steps/s (1752 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.0761 (n=8)
+  Step     40 (epoch 0)  |  Loss: 11.0794  |  PPL: 64825.14  |  LR: 0.001560  |  0.1 steps/s (1752 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.0794 (n=8)
+  Step     41 (epoch 0)  |  Loss: 11.0428  |  PPL: 62490.36  |  LR: 0.001600  |  0.1 steps/s (1752 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.0428 (n=8)
+  Step     42 (epoch 0)  |  Loss: 11.0461  |  PPL: 62698.39  |  LR: 0.001640  |  0.1 steps/s (1751 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.0461 (n=8)
+  Step     43 (epoch 0)  |  Loss: 11.0344  |  PPL: 61972.37  |  LR: 0.001680  |  0.1 steps/s (1751 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.0344 (n=8)
+USDT:2026-10-22 20:16:39 10128:19124 C:\actions-runner\_work\pytorch\pytorch\third_party\kineto\libkineto\src\ActivityProfilerController.cpp:455] profiler_stop
+  Step     44 (epoch 0)  |  Loss: 11.0173  |  PPL: 60918.55  |  LR: 0.001720  |  0.0 steps/s (232 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.0173 (n=8)
+  Step     45 (epoch 0)  |  Loss: 11.0231  |  PPL: 61273.21  |  LR: 0.001760  |  0.0 steps/s (1584 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.0231 (n=8)
+  Step     46 (epoch 0)  |  Loss: 11.0098  |  PPL: 60461.25  |  LR: 0.001800  |  0.1 steps/s (1756 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.0098 (n=8)
+  Step     47 (epoch 0)  |  Loss: 11.0040  |  PPL: 60112.27  |  LR: 0.001840  |  0.1 steps/s (1755 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 11.0040 (n=8)
+  Step     48 (epoch 0)  |  Loss: 10.9743  |  PPL: 58355.73  |  LR: 0.001880  |  0.1 steps/s (1751 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 10.9743 (n=8)
+  Step     49 (epoch 0)  |  Loss: 10.9763  |  PPL: 58473.27  |  LR: 0.001920  |  0.1 steps/s (1755 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 10.9763 (n=8)
+  Step     50 (epoch 0)  |  Loss: 10.9769  |  PPL: 58504.90  |  LR: 0.001960  |  0.1 steps/s (1692 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 10.9769 (n=8)
+  Step     51 (epoch 0)  |  Loss: 10.9630  |  PPL: 57696.99  |  LR: 0.002000  |  0.1 steps/s (1755 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 10.9630 (n=8)
+  Step     52 (epoch 0)  |  Loss: 10.9513  |  PPL: 57029.31  |  LR: 0.002040  |  0.1 steps/s (1753 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 10.9513 (n=8)
+  Step     53 (epoch 0)  |  Loss: 10.9473  |  PPL: 56800.20  |  LR: 0.002080  |  0.1 steps/s (1752 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 10.9473 (n=8)
+  Step     54 (epoch 0)  |  Loss: 10.9312  |  PPL: 55893.21  |  LR: 0.002120  |  0.1 steps/s (1752 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 10.9312 (n=8)
+  Step     55 (epoch 0)  |  Loss: 10.9194  |  PPL: 55236.34  |  LR: 0.002160  |  0.1 steps/s (1753 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 10.9194 (n=8)
+  Step     56 (epoch 0)  |  Loss: 10.9113  |  PPL: 54793.01  |  LR: 0.002200  |  0.1 steps/s (1752 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 10.9113 (n=8)
+  Step     57 (epoch 0)  |  Loss: 10.9012  |  PPL: 54238.74  |  LR: 0.002240  |  0.1 steps/s (1752 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 10.9012 (n=8)
+  Step     58 (epoch 0)  |  Loss: 10.8872  |  PPL: 53488.11  |  LR: 0.002280  |  0.1 steps/s (1752 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 10.8872 (n=8)
+  Step     59 (epoch 0)  |  Loss: 10.8806  |  PPL: 53132.84  |  LR: 0.002320  |  0.1 steps/s (1753 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 10.8806 (n=8)
+  Step     60 (epoch 0)  |  Loss: 10.8732  |  PPL: 52745.10  |  LR: 0.002360  |  0.1 steps/s (1752 tok/s)  |  VRAM: 3.74/4.88 GB
+    Per-source: FineWeb-Edu: 10.8732 (n=8)
+  ✓ Checkpoint saved: checkpoints/pretrain_1b_profile_2026-10-22\edge_conversational_step60.pt
+
+======================================================================
+TRAINING COMPLETE
+======================================================================
+  Total steps:     60
+  Total time:       1260.2s (21.0 min)
+  Avg time/step:    21.004s
+  Final checkpoint: checkpoints/pretrain_1b_profile_2026-10-22\edge_conversational.pt
+  Training log:     checkpoints/pretrain_1b_profile_2026-10-22\training_log.csv
+✓ Step 5 complete.
+
+==============================================================================
+[profile] steady-state kernel breakdown (self GPU time, top 25)
+==============================================================================
+[profile] could not render table: MemoryError()

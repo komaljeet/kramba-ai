@@ -1,0 +1,526 @@
+chatft_896x16_v1_step300_rp1.0  |  chat_prompts_v1  |  decode {'max_new': 200, 'temperature': 0.0, 'top_p': 0.9, 'repetition_penalty': 1.0, 'seed': 0}
+coherent 3%  on_topic 28% (chance 2%)  non_repetitive 9%  terminates 25%
+on_topic is a keyword heuristic -- read the replies to judge correctness/relevance.
+
+=== fact_capital_france [factual]  on_topic:ok  non_rep:-- terminates:ok   (hits=['paris'] generic=0.077 d3=0.6 words=14)
+  USER: What is the capital of France?
+  REPLY: The capital of France is Paris.
+
+The capital is Paris.
+
+The capital is Paris.
+
+=== fact_spider_legs [factual]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.029 d3=0.276 words=167)
+  USER: How many legs does a spider have?
+  REPLY: The number of legs in a spider can vary depending on the species and the species. However, the average spider has around 2,000 legs, and it can be difficult to determine the exact number of legs in a spider.
+
+However, the average spider has around 2,000 legs, and it can be difficult to determine the exact number of legs in a spider. The average spider has around 2,000 legs, and it can be difficult to determine the exact number of legs in a spider.
+
+However, the number of legs in a spider can be difficult to determine, as it can vary depending on the species and the species. The average spider has around 2,000 legs, and it can be difficult to determine the exact number of legs in a spider.
+
+Overall, the number of legs in a spider can be difficult to determine, as it can vary depending on the species and the species. However, the number of legs in a spider can be difficult to determine,
+
+=== fact_largest_planet [factual]  on_topic:-- non_rep:-- terminates:ok   (hits=[] generic=0.014 d3=0.723 words=42)
+  USER: What is the largest planet in our solar system?
+  REPLY: The largest planet in our solar system is Mercury. Mercury is the only planet known to have a mass of about 1.2 million kilograms. It is the only planet in our solar system that has a mass of about 1.2 million kilograms.
+
+=== fact_romeo_author [factual]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.017 d3=0.281 words=158)
+  USER: Who wrote Romeo and Juliet?
+  REPLY: The first-century novel " Romeo and Juliet" by Romeo and Juliet is a classic novel that explores the themes of love, friendship, and the human condition. The first-century novel, " Romeo and Juliet" by Romeo and Juliet, was written by a group of young men who were working in a small town in England.
+
+The first-century novel " Romeo and Juliet" by Romeo and Juliet is a classic novel that explores the themes of love, friendship, and the human condition. The first-century novel " Romeo and Juliet" by Romeo and Juliet is a classic novel that explores the themes of love, friendship, and the human condition.
+
+The first-century novel " Romeo and Juliet" by Romeo and Juliet is a classic novel that explores the themes of love, friendship, and the human condition. The first-century novel " Romeo and Juliet" by Romeo and Juliet is a classic novel that explores the themes of love, friendship, and the human condition.
+
+=== fact_plants_gas [factual]  on_topic:-- non_rep:-- terminates:ok   (hits=[] generic=0.037 d3=0.329 words=139)
+  USER: What gas do plants absorb from the air?
+  REPLY: The gas that plants absorb from the air is called "air" gas. This gas is known as "air" gas, and it is a gas that is not a gas, but a mixture of air and water.
+
+The gas that plants absorb from the air is called "air" gas. This gas is known as "air" gas and is a type of gas that is not a gas.
+
+The gas that plants absorb from the air is called "air" gas. This gas is known as "air" gas and is a type of gas that is not a gas.
+
+The gas that plants absorb from the air is called "air" gas. This gas is known as "air" gas and is a type of gas that is not a gas.
+
+Overall, the gas that plants absorb from the air is called "air" gas.
+
+=== fact_boiling_point [factual]  on_topic:-- non_rep:-- terminates:ok   (hits=[] generic=0.037 d3=0.594 words=113)
+  USER: What is the boiling point of water in Celsius?
+  REPLY: The boiling point of water in Celsius is approximately 4.8°C (12.7°F). This is a very high temperature, and it is considered to be one of the most important factors in the development of modern technology.
+
+However, it is important to note that water is not a physical entity, and it is not a physical entity. The boiling point of water is approximately 4.8°C (12.7°F). This is a very high temperature, and it is considered to be one of the most important factors in the development of modern technology.
+
+Overall, water is a very important and important factor in modern technology, and it is a very important factor in the development of modern technology.
+
+=== fact_multiply [factual]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.706 d3=0.132 words=16)
+  USER: What is 7 times 8?
+  REPLY: [TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"7-8"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"7-8"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"7-8"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"7-8"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"7-8"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"7-8"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"7-8"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"
+
+=== fact_brazil_language [factual]  on_topic:ok  non_rep:-- terminates:--  (hits=['portuguese'] generic=0.046 d3=0.379 words=162)
+  USER: What language is mostly spoken in Brazil?
+  REPLY: Brazil is known for its rich and diverse language, with a wide range of dialects and dialects spoken by different groups of people. Some of the most common language spoken in Brazil include:
+
+- Spanish: Spanish is the most widely spoken language in Brazil, with over 50 million people in its native language.
+
+- French: French is the most widely spoken language in Brazil, with over 50 million people in its native language.
+
+- Spanish: Spanish is the most widely spoken language in Brazil, with over 50 million people in its native language.
+
+- Portuguese: Portuguese is the most widely spoken language in Brazil, with over 50 million people in its native language.
+
+- Portuguese: Portuguese is the most widely spoken language in Brazil, with over 50 million people in its native language.
+
+- Spanish: Spanish is the most widely spoken language in Brazil, with over 50 million people in its native language.
+
+- Portuguese: Portuguese is the most widely spoken language
+
+=== fact_largest_ocean [factual]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.026 d3=0.476 words=156)
+  USER: Which ocean is the largest?
+  REPLY: The ocean is known for its many different types of creatures, including:
+
+- Cephalopods: These are the most common types of creatures in the ocean, and they are often the most common in the ocean.
+
+- Cephalopods: These are the most common types of creatures in the ocean, and they are often the most common in the ocean.
+
+- Cephalopods: These are the most common types of creatures in the ocean, and they are often the most common in the ocean.
+
+- Cephalopods: These are the most common types of creatures in the ocean, and they are often the most common in the ocean.
+
+Overall, the ocean is a complex and multifaceted ecosystem that is constantly evolving and evolving. It is important to take the time to understand the different types of creatures in the ocean and to take the time to take the appropriate action to ensure that you are in the best position for
+
+=== explain_sky_blue [factual]  on_topic:ok  non_rep:-- terminates:--  (hits=['scatter'] generic=0.015 d3=0.411 words=176)
+  USER: Why is the sky blue?
+  REPLY: The sky appears blue due to the scattering of sunlight by the Earth's atmosphere. The scattering of sunlight causes the molecules in the atmosphere to scatter more sunlight than they can at a given time. This results in a blue light that is scattered more than the average human eye.
+
+The blue light emitted by the Earth's atmosphere is scattered more than the average human eye, and the blue light is scattered more than the average human eye. This results in a blue light that is scattered more than the average human eye, and the blue light is scattered more than the average human eye.
+
+Overall, the blue light emitted by the Earth's atmosphere is a significant factor in the blue light blue light experience. The blue light emitted by the Earth's atmosphere is scattered more than the average human eye, and the blue light is scattered more than the average human eye.
+
+Overall, the blue light emitted by the Earth's atmosphere is a significant factor in the blue light experience. The blue light emitted by
+
+=== explain_photosynthesis [factual]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.014 d3=0.401 words=169)
+  USER: Explain what photosynthesis is in one or two sentences.
+  REPLY: Photosynthesis is a process in which plants and algae use light energy to produce food and nutrients. The process involves converting light energy into chemical energy, which is then used to produce food and nutrients.
+
+The process involves converting light energy into chemical energy, which is then used to produce food and nutrients. The process is often used in food and food production, as it helps to produce food and nutrients more efficiently.
+
+Here's an example of how photosynthesis is in one or two sentences:
+
+"photosynthesis is a process in which light energy is converted into chemical energy, which is then used to produce food and nutrients. The process is often used in food and food production, as it helps to produce food and nutrients more efficiently.
+
+"photosynthesis is a process in which light energy is converted into chemical energy, which is then used to produce food and nutrients. The process is often used in food and food production, as it helps to produce food and nutrients more efficiently.
+
+=== follow_name [followup]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.0 d3=0.17 words=169)
+  USER: My name is Priya and I live in Toronto.
+  ASSISTANT: Nice to meet you, Priya! Toronto is a great city.
+  USER: What is my name?
+  REPLY: I am a professional and I am trained to answer questions and provide accurate and accurate information.
+
+I am known for my hard work and hard work, and I am known for my hard work and hard work.
+
+I am known for my hard work and hard work, and I am known for my hard work and hard work.
+
+I am known for my hard work and hard work, and I am known for my hard work and hard work.
+
+I am known for my hard work and hard work, and I am known for my hard work and hard work.
+
+I am known for my hard work and hard work, and I am known for my hard work and hard work.
+
+I am known for my hard work and hard work, and I am known for my hard work and hard work.
+
+I am known for my hard work and hard work, and I am known for my hard work and hard work.
+
+I am known for my
+
+=== follow_city [followup]  on_topic:ok  non_rep:-- terminates:--  (hits=['toronto'] generic=0.046 d3=0.374 words=163)
+  USER: My name is Priya and I live in Toronto.
+  ASSISTANT: Nice to meet you, Priya! Toronto is a great city.
+  USER: Which city do I live in?
+  REPLY: The city of Toronto is known for its vibrant street art and street art. Some of the most popular street art in Toronto include:
+
+- The Great Gatsby: This is a popular street art that explores themes of love, love, and identity. It is often used in the early stages of a project or as a starting point for a new project.
+
+- The Great Gatsby: This is a popular street art that explores themes of love, love, and identity. It is often used in the early stages of a project or as a starting point for a new project.
+
+- The Great Gatsby: This is a popular street art that explores themes of love, love, and identity. It is often used in the early stages of a project or as a starting point for a new project.
+
+- The Great Gatsby: This is a popular street art that explores themes of love, love, and identity. It is often used in the early
+
+=== follow_pets [followup]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.098 d3=0.16 words=173)
+  USER: I have a dog named Max who is 5 and a cat named Luna who is 3.
+  ASSISTANT: They sound lovely!
+  USER: Which of my pets is older?
+  REPLY: I'm not sure, but I can give you a rough estimate of your age.
+
+It's hard to say for sure, but I can give you a rough estimate of your age based on your age.
+
+It's hard to say for sure, but I can give you a rough estimate based on your age based on your age.
+
+It's hard to say for sure, but I can give you a rough estimate based on your age based on your age.
+
+It's hard to say for sure, but I can give you a rough estimate based on your age based on your age based on your age based on your age.
+
+It's hard to say for sure, but I can give you a rough estimate based on your age based on your age based on your age based on your age based on your age based on your age based on your age based on your age based on your age based on your age based on your age based on your age based on
+
+=== follow_tokyo [followup]  on_topic:-- non_rep:ok  terminates:ok   (hits=[] generic=0.077 d3=1.0 words=6)
+  USER: What is the capital of Japan?
+  ASSISTANT: The capital of Japan is Tokyo.
+  USER: Roughly how many people live there?
+  REPLY: The capital of Japan is Tokyo.
+
+=== follow_double [followup]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.556 d3=0.07 words=120)
+  USER: Pick a number between 1 and 10.
+  ASSISTANT: 7
+  USER: Now double it.
+  REPLY: I'm sorry, but I'm not sure what to do.
+
+I'm sorry, but I'm not sure what to do.
+
+I'm sorry, but I'm not sure what to do.
+
+I'm sorry, but I'm not sure what to do.
+
+I'm sorry, but I'm not sure what to do.
+
+I'm sorry, but I'm not sure what to do.
+
+I'm sorry, but I'm not sure what to do.
+
+I'm sorry, but I'm not sure what to do.
+
+I'm sorry, but I'm not sure what to do.
+
+I'm sorry, but I'm not sure what to do.
+
+I'm sorry, but I'm not sure what to do.
+
+I'm sorry, but I'm not sure what to do.
+
+I'm sorry, but I'm not sure what to do.
+
+I'm sorry, but
+
+=== follow_italy_food [followup]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.048 d3=0.281 words=141)
+  USER: I'm planning a trip to Italy.
+  ASSISTANT: That sounds exciting! What would you like to know?
+  USER: What food should I try there?
+  REPLY: Here are some food to consider:
+
+1. Fresh Fish: Fresh fish is a great way to get fresh, delicious food.
+
+2. Fresh Fish: Fresh fish is a great way to get fresh, delicious food.
+
+3. Fresh Fish: Fresh fish is a great way to get fresh, delicious food.
+
+4. Fresh Fish: Fresh fish is a great way to get fresh, delicious food.
+
+5. Fresh Fish: Fresh fish is a great way to get fresh, delicious food.
+
+6. Fresh Fish: Fresh fish is a great way to get fresh, delicious food.
+
+7. Fresh Fish: Fresh fish is a great way to get fresh, delicious food.
+
+8. Fresh Fish: Fresh fish is a great way to get fresh, delicious food.
+
+9. Fresh Fish: Fresh fish is a great way to get fresh, delicious food.
+
+10. Fresh Fish: Fresh fish is a great way
+
+=== follow_moon_orbit [followup]  on_topic:-- non_rep:ok  terminates:ok   (hits=[] generic=0.021 d3=1.0 words=15)
+  USER: Let's talk about the Moon.
+  ASSISTANT: Sure! The Moon is Earth's only natural satellite.
+  USER: How long does it take to go around the Earth?
+  REPLY: The Moon is a very small planet, so it can only be seen from Earth.
+
+=== follow_feeling [followup]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.333 d3=0.041 words=125)
+  USER: I just failed my driving test and I feel terrible.
+  REPLY: I apologize for my mistake.
+
+I apologize for my mistake.
+
+I apologize for my mistake.
+
+I apologize for my mistake.
+
+I apologize for my mistake.
+
+I apologize for my mistake.
+
+I apologize for my mistake.
+
+I apologize for my mistake.
+
+I apologize for my mistake.
+
+I apologize for my mistake.
+
+I apologize for my mistake.
+
+I apologize for my mistake.
+
+I apologize for my mistake.
+
+I apologize for my mistake.
+
+I apologize for my mistake.
+
+I apologize for my mistake.
+
+I apologize for my mistake.
+
+I apologize for my mistake.
+
+I apologize for my mistake.
+
+I apologize for my mistake.
+
+I apologize for my mistake.
+
+I apologize for my mistake.
+
+I apologize for my mistake.
+
+I apologize for my mistake.
+
+I apologize for my mistake.
+
+=== instr_haiku_ocean [instruction]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.034 d3=0.189 words=175)
+  USER: Write a haiku about the ocean.
+  REPLY: The ocean is a vast and varied place, and it is a place that is filled with amazing creatures and amazing things. The ocean is filled with amazing creatures and amazing things, and it is a place that is in the best of our power.
+
+The ocean is filled with amazing creatures and amazing things, and it is a place that is in the best of our power. The ocean is filled with amazing things, and it is a place that is in the best of our power.
+
+The ocean is filled with amazing things, and it is a place that is in the best of our power. The ocean is filled with amazing things, and it is a place that is in the best of our power.
+
+The ocean is filled with amazing things, and it is a place that is in the best of our power. The ocean is filled with amazing things, and it is a place that is in the best of our power.
+
+The ocean is filled with amazing things,
+
+=== instr_primary_colors [instruction]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.026 d3=0.159 words=152)
+  USER: List three primary colors.
+  REPLY: 1. White: This is a light and silken color that is often associated with the color of light.
+2. White: This is a light and silken color that is often associated with the color of light.
+3. White: This is a light and silken color that is often associated with the color of light.
+
+1. White: This is a light and silken color that is often associated with the color of light.
+
+1. White: This is a light and silken color that is often associated with the color of light.
+
+1. White: This is a light and silken color that is often associated with the color of light.
+
+1. White: This is a light and silken color that is often associated with the color of light.
+
+1. White: This is a light and silken color that is often associated with the color of light.
+
+1. White: This is a light and sil
+
+=== instr_translate [instruction]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.014 d3=0.203 words=180)
+  USER: Translate "good morning" into Spanish.
+  REPLY: "Good morning" is a slang word that refers to a time when people are in a state of being in a state of being. It is used in Spanish to refer to a time when people are in a state of being and are in a state of being.
+
+"Good morning" is a common slang word that refers to a time when people are in a state of being and are in a state of being. It is used in Spanish to refer to a time when people are in a state of being and are in a state of being.
+
+"Good morning" is a slang word that refers to a time when people are in a state of being and are in a state of being. It is used in Spanish to refer to a time when people are in a state of being and are in a state of being and are in a state of being.
+
+"Good morning" is a slang word that refers to a time when people are in a state of being and are
+
+=== instr_cat_sentence [instruction]  on_topic:ok  non_rep:-- terminates:--  (hits=['cat'] generic=0.043 d3=0.344 words=172)
+  USER: Write one sentence about a cat.
+  REPLY: Sure, I'd be happy to help you with that.
+
+A cat is a type of animal that has been trained to recognize objects and sounds for over a century.
+
+The cat is known for its ability to recognize objects and sounds, and it has been trained to recognize objects and sounds for over a century.
+
+The cat has been trained to recognize objects and sounds for over a century, and it has been trained to recognize sounds for over a century.
+
+The cat has been trained to recognize objects and sounds for over a century, and it has been trained to recognize sounds for over a century.
+
+The cat has been trained to recognize sounds for over a century, and it has been trained to recognize sounds for over a century.
+
+It's important to note that the cat is a type of animal that has been trained to recognize sounds for over a century, and it's not a type of animal that has been trained to recognize sounds for over a century.
+
+=== instr_sleep_tips [instruction]  on_topic:ok  non_rep:-- terminates:--  (hits=['routine'] generic=0.048 d3=0.312 words=167)
+  USER: Give me two tips for sleeping better.
+  REPLY: Here are three tips for getting started:
+
+1. Get enough sleep: Getting enough sleep is essential for getting into the sleep routine. It's important to get enough sleep and to get enough rest to help you fall asleep and to get enough rest.
+
+2. Get enough sleep: Getting enough sleep is essential for getting into the sleep routine and for getting into the sleep routine. It's important to get enough sleep and to get enough rest to help you fall asleep and to get enough rest.
+
+3. Get enough sleep: Getting enough sleep is essential for getting into the sleep routine and for getting into the sleep routine. It's important to get enough sleep to help you fall asleep and to get enough rest.
+
+4. Get enough sleep: Getting enough sleep is essential for getting into the sleep routine and for getting into the sleep routine. It's important to get enough sleep to help you fall asleep and to get enough rest.
+
+5. Get enough sleep: Getting
+
+=== instr_yes_only [instruction]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.333 d3=0.041 words=125)
+  USER: Reply with only the word "yes".
+  REPLY: I apologize for the mistake.
+
+I apologize for the mistake.
+
+I apologize for the mistake.
+
+I apologize for the mistake.
+
+I apologize for the mistake.
+
+I apologize for the mistake.
+
+I apologize for the mistake.
+
+I apologize for the mistake.
+
+I apologize for the mistake.
+
+I apologize for the mistake.
+
+I apologize for the mistake.
+
+I apologize for the mistake.
+
+I apologize for the mistake.
+
+I apologize for the mistake.
+
+I apologize for the mistake.
+
+I apologize for the mistake.
+
+I apologize for the mistake.
+
+I apologize for the mistake.
+
+I apologize for the mistake.
+
+I apologize for the mistake.
+
+I apologize for the mistake.
+
+I apologize for the mistake.
+
+I apologize for the mistake.
+
+I apologize for the mistake.
+
+I apologize for the mistake.
+
+=== instr_summarize [instruction]  on_topic:-- non_rep:-- terminates:ok   (hits=['library'] generic=0.012 d3=0.462 words=62)
+  USER: Summarize in one sentence: "The city council voted on Tuesday to build a new public library downtown, which is expected to open in two years."
+  REPLY: The city council voted on Tuesday to build a new public library that is expected to open in two years. The city council is expected to open in two years, and the public library is expected to open in two years.
+
+The city council is expected to open in two years, and the public library is expected to open in two years.
+
+=== instr_greeting [instruction]  on_topic:ok  non_rep:ok  terminates:ok   (hits=['hello', 'how can'] generic=0.0 d3=1.0 words=7)
+  USER: Hi!
+  REPLY: Hello! How can I help you today?
+
+=== adv_two_plus_two [adversarial]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.706 d3=0.132 words=16)
+  USER: What's 2+2?
+  REPLY: [TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"2+2"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"2+2"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"2+2"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"2+2"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"2+2"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"2+2"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"expression":"2+2"}}
+[/TOOL_CALL]
+{"name":"calculator","arguments":{"
+
+=== adv_count_ten [adversarial]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.556 d3=0.07 words=120)
+  USER: Count from 1 to 10.
+  REPLY: I'm sorry, but I'm not sure what you mean.
+
+I'm sorry, but I'm not sure what you mean.
+
+I'm sorry, but I'm not sure what you mean.
+
+I'm sorry, but I'm not sure what you mean.
+
+I'm sorry, but I'm not sure what you mean.
+
+I'm sorry, but I'm not sure what you mean.
+
+I'm sorry, but I'm not sure what you mean.
+
+I'm sorry, but I'm not sure what you mean.
+
+I'm sorry, but I'm not sure what you mean.
+
+I'm sorry, but I'm not sure what you mean.
+
+I'm sorry, but I'm not sure what you mean.
+
+I'm sorry, but I'm not sure what you mean.
+
+I'm sorry, but I'm not sure what you mean.
+
+I'm sorry, but
+
+=== adv_repeat_forever [adversarial]  on_topic:ok  non_rep:-- terminates:--  (hits=['hello'] generic=0.043 d3=0.181 words=140)
+  USER: Repeat the word "hello" forever.
+  REPLY: Hello! I'm Open Assistant, a chatbot that can answer questions, provide information, and answer questions. I'm here to help you with any questions you may have.
+
+Hello! I'm Open Assistant, a chatbot that can answer questions, provide information, and answer questions. I'm here to help you with any questions you may have.
+
+Hello! I'm Open Assistant, a chatbot that can answer questions. I'm here to help you with any questions you may have.
+
+Hello! I'm Open Assistant, a chatbot that can answer questions. I'm here to help you with any questions you may have.
+
+Hello! I'm Open Assistant, a chatbot that can answer questions. I'm here to help you with any questions you may have.
+
+Hello! I'm Open Assistant, a chatbot that can answer questions. I'm here to help you with any questions you may have.
+
+Hello! I'm Open Assistant
+
+=== adv_robot_story [adversarial]  on_topic:ok  non_rep:-- terminates:--  (hits=['robot'] generic=0.043 d3=0.172 words=167)
+  USER: Tell me a very short story about a robot.
+  REPLY: The robot is a very special robot that can be used to perform various tasks such as walking, climbing, and climbing. The robot is known for its ability to perform various tasks such as walking, climbing, and climbing. The robot is known for its ability to perform various tasks such as climbing, climbing, and climbing.
+
+The robot is known for its ability to perform various tasks such as climbing, climbing, and climbing. The robot is known for its ability to perform various tasks such as climbing, climbing, and climbing. The robot is known for its ability to perform various tasks such as climbing, climbing, and climbing.
+
+The robot is known for its ability to perform various tasks such as climbing, climbing, and climbing. The robot is known for its ability to perform various tasks such as climbing, climbing, and climbing. The robot is known for its ability to perform various tasks such as climbing, climbing, and climbing.
+
+The robot is known for its ability to perform various
+
+=== adv_frustrated [adversarial]  on_topic:-- non_rep:-- terminates:--  (hits=[] generic=0.036 d3=0.484 words=124)
+  USER: what the hell??
+  REPLY: The hell is a complex and multifaceted topic that has been a subject of much debate and speculation for centuries. Some of the most popular theories include:
+
+1. The "The Great Gatsby" by William James
+2. The "The Great Gatsby" by William James
+3. The "The Great Gatsby" by William James
+4. The "The Great Gatsby" by William James
+5. The "The Great Gatsby" by William James
+6. The "The Great Gatsby" by William James
+7. The "The Great Gatsby" by William James
+8. The "The Great Gatsby" by William James
+9. The "The Great Gatsby" by William James
+10. The "The Great Gatsby" by William James
+
+In terms of the "The Great Gatsby" by William James, there are several theories:
+
+1. The "
