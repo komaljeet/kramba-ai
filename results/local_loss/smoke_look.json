@@ -1,0 +1,167 @@
+{
+  "config": {
+    "arms": [
+      "bcd_balanced_look2",
+      "bcd_balanced_look4"
+    ],
+    "baseline": null,
+    "steps": 30,
+    "steps_per_block": 5,
+    "warmup_steps": 100,
+    "eval_every": 10,
+    "batch_size": 4,
+    "seq_len": 512,
+    "d_model": 1024,
+    "num_layers": 16,
+    "attn_layers": [
+      4,
+      12
+    ],
+    "n_heads": 32,
+    "muon_lr": 0.02,
+    "aux_lr": 0.0003,
+    "weight_decay": 0.01,
+    "probe_batches": 16,
+    "data_dir": "data_cache",
+    "seed": 7,
+    "tokenizer": "gpt2",
+    "out": "results/local_loss/smoke_look.json",
+    "vocab_size": 50257
+  },
+  "forward_to_diff": 0.0,
+  "arms": {
+    "bcd_balanced_look2": {
+      "arm": "bcd_balanced_look2",
+      "partition": "balanced",
+      "local": true,
+      "lookahead": 2,
+      "blocks": [
+        [
+          "token_embedding",
+          51463168
+        ],
+        [
+          "blocks.0+blocks.1+blocks.2+blocks.3",
+          42123392
+        ],
+        [
+          "blocks.4+blocks.5+blocks.6+blocks.7",
+          42083424
+        ],
+        [
+          "blocks.8+blocks.9+blocks.10+blocks.11",
+          42123392
+        ],
+        [
+          "blocks.12+blocks.13+blocks.14+blocks.15+final_norm+decoder",
+          42135729
+        ]
+      ],
+      "final_heldout_loss": 10.71022641658783,
+      "final_ppl": 44811.783868176986,
+      "train_sec": 7.504856109619141,
+      "median_step_sec_by_block": {
+        "token_embedding": 0.2804689407348633,
+        "blocks.0+blocks.1+blocks.2+blocks.3": 0.20905613899230957,
+        "blocks.4+blocks.5+blocks.6+blocks.7": 0.22617626190185547,
+        "blocks.8+blocks.9+blocks.10+blocks.11": 0.24876046180725098,
+        "blocks.12+blocks.13+blocks.14+blocks.15+final_norm+decoder": 0.24439454078674316
+      },
+      "copy": {
+        "first_half": 0.0,
+        "repeat": 0.0
+      },
+      "peak_allocated_gib": 4.815452575683594,
+      "unmoved_params": [],
+      "trajectory": [
+        {
+          "step": 0,
+          "train_sec": 0.0,
+          "heldout_loss": 10.991054713726044
+        },
+        {
+          "step": 10,
+          "train_sec": 2.5093605518341064,
+          "heldout_loss": 10.956816792488098
+        },
+        {
+          "step": 20,
+          "train_sec": 4.880139112472534,
+          "heldout_loss": 10.870913207530975
+        },
+        {
+          "step": 30,
+          "train_sec": 7.504856109619141,
+          "heldout_loss": 10.71022641658783
+        }
+      ]
+    },
+    "bcd_balanced_look4": {
+      "arm": "bcd_balanced_look4",
+      "partition": "balanced",
+      "local": true,
+      "lookahead": 4,
+      "blocks": [
+        [
+          "token_embedding",
+          51463168
+        ],
+        [
+          "blocks.0+blocks.1+blocks.2+blocks.3",
+          42123392
+        ],
+        [
+          "blocks.4+blocks.5+blocks.6+blocks.7",
+          42083424
+        ],
+        [
+          "blocks.8+blocks.9+blocks.10+blocks.11",
+          42123392
+        ],
+        [
+          "blocks.12+blocks.13+blocks.14+blocks.15+final_norm+decoder",
+          42135729
+        ]
+      ],
+      "final_heldout_loss": 10.70721423625946,
+      "final_ppl": 44677.00578418282,
+      "train_sec": 7.8030619621276855,
+      "median_step_sec_by_block": {
+        "token_embedding": 0.28046751022338867,
+        "blocks.0+blocks.1+blocks.2+blocks.3": 0.23137688636779785,
+        "blocks.4+blocks.5+blocks.6+blocks.7": 0.25063228607177734,
+        "blocks.8+blocks.9+blocks.10+blocks.11": 0.2714395523071289,
+        "blocks.12+blocks.13+blocks.14+blocks.15+final_norm+decoder": 0.24478864669799805
+      },
+      "copy": {
+        "first_half": 0.0,
+        "repeat": 0.0
+      },
+      "peak_allocated_gib": 4.815452575683594,
+      "unmoved_params": [],
+      "trajectory": [
+        {
+          "step": 0,
+          "train_sec": 0.0,
+          "heldout_loss": 10.991054713726044
+        },
+        {
+          "step": 10,
+          "train_sec": 2.5624804496765137,
+          "heldout_loss": 10.952504634857178
+        },
+        {
+          "step": 20,
+          "train_sec": 5.171154022216797,
+          "heldout_loss": 10.8677379488945
+        },
+        {
+          "step": 30,
+          "train_sec": 7.8030619621276855,
+          "heldout_loss": 10.70721423625946
+        }
+      ]
+    }
+  },
+  "verdict": []
+}

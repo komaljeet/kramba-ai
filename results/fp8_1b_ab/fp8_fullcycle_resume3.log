@@ -1,0 +1,609 @@
+[#163] --offload implies --block-coordinate; enabling it.
+[#163] --offload requires --grad-checkpoint; enabling it (offload evicts weights after the forward and relies on the recompute to bring them back).
+[--fast] Enabled recommended training stack: precision=bf16, tf32, triton-scan, megakernel-scan, fused-ternary, ternary-step-cache, fused-rmsnorm, num-workers=4
+TF32 matmul enabled (Issue #81): fp32 matmuls use TF32 on Ampere+ tensor cores.
+======================================================================
+STEP 1 — HARDWARE SCAN
+======================================================================
+
+--- nvidia-smi ---
+Fri Oct 23 09:40:41 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 610.74                 KMD Version: 610.74        CUDA UMD Version: 13.3     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                  Driver-Model | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 4050 ...  WDDM  |   00000000:01:00.0 Off |                  N/A |
+| N/A   55C    P8              1W /   80W |     161MiB /   6141MiB |      2%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            7652    C+G   ...2txyewy\CrossDeviceResume.exe      N/A      |
+|    0   N/A  N/A           11944    C+G   ..._cw5n1h2txyewy\SearchHost.exe      N/A      |
+|    0   N/A  N/A           11968    C+G   ...y\StartMenuExperienceHost.exe      N/A      |
+|    0   N/A  N/A           13744    C+G   ...Free Download Manager\fdm.exe      N/A      |
+|    0   N/A  N/A           15716    C+G   ....0.4283.62\msedgewebview2.exe      N/A      |
+|    0   N/A  N/A           16732    C+G   ...App_cw5n1h2txyewy\LockApp.exe      N/A      |
+|    0   N/A  N/A           21212    C+G   ...ms\Microsoft VS Code\Code.exe      N/A      |
++-----------------------------------------------------------------------------------------+
+
+--- System RAM ---
+  Total RAM: 15.29 GB
+  Free RAM:  8.82 GB
+
+--- Torch Device Checks ---
+  GPU:              NVIDIA GeForce RTX 4050 Laptop GPU
+  VRAM total:       6.00 GB
+  VRAM free:        4.96 GB
+  bf16 supported:   True
+  Torch version:    2.12.1+cu126
+
+--- Chosen Settings (with reasoning) ---
+  d_model:       512  (reference dimension from README)
+  num_layers:    12  (depth for language understanding)
+  n_heads:       8  (standard head count for d=512)
+  batch_size:    4  (fits in VRAM with ternary compression)
+  seq_len:       512  (good context for conversational training)
+  grad_accum:    8  (effective batch = 32)
+  precision:     bf16  (RTX 4050 supports bf16)
+  Est. peak VRAM: ~3.3 GB (safe within 5.0 GB free)
+  Effective batch size: 32
+
+✓ Step 1 complete.
+
+  Loading GPT-2 tokenizer...
+  Tokenizer: gpt2 | vocab_size = 50257 | eos_token_id = 50256
+
+======================================================================
+STEP 2 — DATASET PIPELINE
+======================================================================
+
+Mix ratio: {'SlimPajama': 0.0, 'OpenAssistant': 0.0, 'WikiText-103': 0.0, 'FineWeb-Edu': 1.0}
+Sequence length: 4096
+Batch size: 1
+
+  Loading datasets from data_cache...
+
+  Preparing datasets (tokenize once -> memmap, flat RAM)...
+    SlimPajama cached: data_cache\slimpajama_en.txt (5157.9 MB)
+    Tokenizing SlimPajama (cap 500 MB)...
+    Tokenized cache hit: data_cache\tokenized\slimpajama.bin (129,128,993 tokens)
+    OpenAssistant cached: data_cache\oasst1.txt (44.1 MB)
+    Tokenizing OpenAssistant...
+    Tokenized cache hit: data_cache\tokenized\oasst.bin (15,724,872 tokens)
+    WikiText-103 not found locally, skipping
+    Tokenized cache hit: data_cache\tokenized\fineweb_edu.bin (6,642,451,492 tokens) -- skipping parquet extraction
+[data mix] total pretrain budget capped at 6,642,450,432 tokens (6.64B) by DATA VOLUME, not the mix ratio -- every available window from every source is already being used (1,621,692 total), none of them hit their max_repeat=3 limit. At the 20 tokens/param Chinchilla convention this project uses, that's enough for a ~332M-param model -- if you're targeting something bigger, download more data (proportionate to the current mix shares); adjusting the mix ratio alone will not raise this ceiling until raw volume grows enough for a source's repeat limit to become the active constraint instead.
+
+    Mixed dataset: 1,621,692 train samples (0 held-out val), seq_len=4096
+    Unique tokens on disk: 6,642,451,492  |  windows/source: [1621692]
+    Per-source (train): FineWeb-Edu=1,621,692 (100.0%)
+  Tokens: 6642451492
+  Samples: 1621692
+
+  DataLoader ready: batch_size=1
+✓ Step 2 complete.
+
+======================================================================
+STEP 3 — TRAINING CONFIGURATION
+======================================================================
+
+  use_deltanet:      False
+  precision:         bf16
+  batch_size:        1
+  grad_accum:        8 (effective batch = 8)
+  seq_len:           4096
+  d_model:           2048
+  num_layers:        24
+  n_heads:           64
+  optimizer:         muon (lr=0.0003, wd=0.01)
+  dropout:           0.0
+  schedule:          cosine LR, warmup 500 steps
+  checkpoint_every:  500 steps → checkpoints/pretrain_1b_fp8_fullcycle/
+  log_every:         50 steps (console + CSV)
+  resume:            auto-resume from checkpoints/pretrain_1b_fp8_fullcycle/ if checkpoint exists
+
+  Building EdgeHVN model (arch=hvn-hybrid)...
+  Hybrid block_plan: ['deltanet', 'deltanet', 'deltanet', 'deltanet', 'deltanet', 'deltanet', 'transformer', 'deltanet', 'deltanet', 'deltanet', 'deltanet', 'deltanet', 'deltanet', 'deltanet', 'deltanet', 'deltanet', 'deltanet', 'deltanet', 'transformer', 'deltanet', 'deltanet', 'deltanet', 'deltanet', 'deltanet'] (window=4096)
+  Architecture: hvn-hybrid  |  total params: 1,113,059,793
+  Applying ternary BitNet b1.58 weight quantization...
+  Ternary: replaced 166 nn.Linear layers with TernaryLinear (STE)
+  Excluded 45 gate/decoder layers
+  Offload ON: model stays CPU-resident; the BCD scheduler owns placement
+
+  Weight storage (dense fp32):  4245.99 MB
+  Weight storage (ternary):     930.75 MB
+  Compression ratio:            4.56x
+
+✓ Step 3 complete.
+
+======================================================================
+STEP 4 — PRE-TRAINING AUDIT
+======================================================================
+
+  [Check 1] DataLoader token shapes...
+    batch_src (source IDs): tensor([0])
+    batch_x shape: torch.Size([1, 4096]) (expected (1, 4096))
+    batch_y shape: torch.Size([1, 4096]) (expected (1, 4096))
+    batch_x dtype: torch.int64 (expected torch.long)
+    batch_x range: [6, 50175]
+    ✓ Shapes correct
+
+  [Check 2] Forward pass (EdgeHVN + DeltaNet + ternary)...
+    ⚠ Skipped under --block-coordinate: this check deepcopies the whole
+      model onto GPU and runs an UN-FROZEN backward pass across every
+      param, before BlockCoordinateScheduler exists to bound memory --
+      at large model sizes that alone can OOM a 6 GB card (Issue #112).
+      BCD's own per-block freeze already bounds real-training risk; any
+      real forward/backward issue will surface immediately on step 1.
+
+  [Check 3] Checkpoint save/load cycle...
+    ⚠ Skipped under --block-coordinate: this check rebuilds a SECOND full
+      EdgeHVN and moves it onto GPU alongside the real model (no BCD/freeze
+      applies here either) -- two full-precision weight copies resident at
+      once can OOM a 6 GB card at large sizes, same class of issue as Check 2
+      (Issue #112). The real training loop's own checkpoint saves/resumes
+      exercise this same code path, so a real problem still surfaces there.
+
+  ✓ All audit checks passed!
+✓ Step 4 complete.
+
+  Found existing checkpoint: checkpoints/pretrain_1b_fp8_fullcycle\edge_conversational_step340.pt
+  Resuming training from this checkpoint...
+  Resumed at step 340
+
+  Fused Triton scan enabled on 22 DeltaNet block(s) (#83).
+
+  Design B blockwise-recompute backward enabled on 22 DeltaNet block(s) (#96) -- ~1.05x faster step under --fast.
+
+  Fused ternary quantizer enabled on 166 TernaryLinear layer(s) (#154).
+
+  Fused RMSNorm enabled on 24 module(s).
+
+  Within-step ternary weight cache enabled on 166 TernaryLinear layer(s).
+
+  FP8 Linear enabled on 166 layer(s) (alpha/beta gates + vocab head stay bf16); weight cache ON.
+
+======================================================================
+STEP 5 — START TRAINING
+======================================================================
+
+  Model parameter count:     1,113,059,793
+  Ternary compression ratio: 4.56x
+  Dense fp32 weight size:     4245.99 MB
+  Ternary weight size:        930.75 MB
+  Optimizer: Muon (muon_lr=0.02 on 210 matrices / 1,009,516,544 params; AdamW aux lr=0.0003 / 103,543,249 params)
+  Block-coordinate-descent: 13 blocks (balanced partition), 100 steps/block, active='blocks.4+blocks.5'
+  CPU weight offload: ON (bf16 parked, prefetch on, cache=1 blocks)
+  [resume] BCD cycle restored: block 3, 40 steps into it, active='blocks.4+blocks.5'
+  [resume] optimizer state restored (Muon)
+  [resume] LR schedule restored at step 340/1300 (lr 1.356e-02, cosine position 0)
+  Resuming from step 340 (mid-warmup: finishing 160 warmup steps)
+  Mixed-precision: BF16 (Issue #80)
+
+  Training for up to 1300 steps (effective batch = 8)
+  Logging every 5 steps | Checkpoint every 100 steps
+----------------------------------------------------------------------
+  [resume] data position restored: epoch 0, sample 2,720/1,621,692 (shuffle seed 0)
+  [resume] RNG state restored (CPU + CUDA)
+  [vram] peak 57% of card — under the 85% spill threshold
+  Step    345 (epoch 0)  |  Loss: 7.1774  |  PPL: 1309.56  |  LR: 0.013760  |  0.1 steps/s (2130 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.2383 (n=40)
+  Step    350 (epoch 0)  |  Loss: 7.1773  |  PPL: 1309.38  |  LR: 0.013960  |  0.1 steps/s (2169 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.2876 (n=40)
+  Step    355 (epoch 0)  |  Loss: 7.1279  |  PPL: 1246.30  |  LR: 0.014160  |  0.1 steps/s (2173 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.2417 (n=40)
+  Step    360 (epoch 0)  |  Loss: 7.3323  |  PPL: 1528.89  |  LR: 0.014360  |  0.1 steps/s (2175 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.2350 (n=40)
+  Step    365 (epoch 0)  |  Loss: 7.1861  |  PPL: 1320.93  |  LR: 0.014560  |  0.1 steps/s (2176 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.2998 (n=40)
+  Step    370 (epoch 0)  |  Loss: 7.1000  |  PPL: 1212.00  |  LR: 0.014760  |  0.1 steps/s (2173 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.1906 (n=40)
+  Step    375 (epoch 0)  |  Loss: 7.2210  |  PPL: 1367.85  |  LR: 0.014960  |  0.1 steps/s (2175 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.2203 (n=40)
+  Step    380 (epoch 0)  |  Loss: 7.1486  |  PPL: 1272.37  |  LR: 0.015160  |  0.1 steps/s (2174 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.1763 (n=40)
+  Step    385 (epoch 0)  |  Loss: 7.1880  |  PPL: 1323.46  |  LR: 0.015360  |  0.1 steps/s (2172 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.2544 (n=40)
+  Step    390 (epoch 0)  |  Loss: 7.2902  |  PPL: 1465.82  |  LR: 0.015560  |  0.1 steps/s (2170 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.2207 (n=40)
+  Step    395 (epoch 0)  |  Loss: 7.0558  |  PPL: 1159.62  |  LR: 0.015760  |  0.1 steps/s (2170 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.1763 (n=40)
+  Step    400 (epoch 0)  |  Loss: 7.1796  |  PPL: 1312.35  |  LR: 0.015960  |  0.1 steps/s (2171 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.2386 (n=40)
+  ✓ Checkpoint saved: checkpoints/pretrain_1b_fp8_fullcycle\edge_conversational_step400.pt
+  Step    405 (epoch 0)  |  Loss: 7.3017  |  PPL: 1482.79  |  LR: 0.016160  |  0.1 steps/s (2253 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.2796 (n=40)
+  Step    410 (epoch 0)  |  Loss: 7.2735  |  PPL: 1441.57  |  LR: 0.016360  |  0.1 steps/s (2325 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.1861 (n=40)
+  Step    415 (epoch 0)  |  Loss: 7.1347  |  PPL: 1254.73  |  LR: 0.016560  |  0.1 steps/s (2325 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.1673 (n=40)
+  Step    420 (epoch 0)  |  Loss: 7.0418  |  PPL: 1143.50  |  LR: 0.016760  |  0.1 steps/s (2324 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.1296 (n=40)
+  Step    425 (epoch 0)  |  Loss: 7.4631  |  PPL: 1742.46  |  LR: 0.016960  |  0.1 steps/s (2321 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.2728 (n=40)
+  Step    430 (epoch 0)  |  Loss: 7.4301  |  PPL: 1685.93  |  LR: 0.017160  |  0.1 steps/s (2324 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.2137 (n=40)
+  Step    435 (epoch 0)  |  Loss: 7.0329  |  PPL: 1133.26  |  LR: 0.017360  |  0.1 steps/s (2324 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.1941 (n=40)
+  Step    440 (epoch 0)  |  Loss: 7.2787  |  PPL: 1449.10  |  LR: 0.017560  |  0.1 steps/s (2323 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.1948 (n=40)
+  Step    445 (epoch 0)  |  Loss: 7.0628  |  PPL: 1167.71  |  LR: 0.017760  |  0.1 steps/s (2322 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.1429 (n=40)
+  Step    450 (epoch 0)  |  Loss: 7.2029  |  PPL: 1343.37  |  LR: 0.017960  |  0.1 steps/s (2324 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.1312 (n=40)
+  Step    455 (epoch 0)  |  Loss: 7.2992  |  PPL: 1479.19  |  LR: 0.018160  |  0.1 steps/s (2324 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.1644 (n=40)
+  Step    460 (epoch 0)  |  Loss: 7.1998  |  PPL: 1339.19  |  LR: 0.018360  |  0.1 steps/s (2323 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.1763 (n=40)
+  Step    465 (epoch 0)  |  Loss: 7.1037  |  PPL: 1216.43  |  LR: 0.018560  |  0.1 steps/s (2324 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0867 (n=40)
+  Step    470 (epoch 0)  |  Loss: 7.1042  |  PPL: 1217.04  |  LR: 0.018760  |  0.1 steps/s (2323 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0796 (n=40)
+  Step    475 (epoch 0)  |  Loss: 7.2552  |  PPL: 1415.44  |  LR: 0.018960  |  0.1 steps/s (2324 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.1360 (n=40)
+  Step    480 (epoch 0)  |  Loss: 7.0476  |  PPL: 1150.10  |  LR: 0.019160  |  0.1 steps/s (2322 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0851 (n=40)
+  Step    485 (epoch 0)  |  Loss: 7.1086  |  PPL: 1222.46  |  LR: 0.019360  |  0.1 steps/s (2324 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0932 (n=40)
+  Step    490 (epoch 0)  |  Loss: 7.0167  |  PPL: 1115.10  |  LR: 0.019560  |  0.1 steps/s (2322 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0744 (n=40)
+  Step    495 (epoch 0)  |  Loss: 7.0177  |  PPL: 1116.19  |  LR: 0.019760  |  0.1 steps/s (2323 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0884 (n=40)
+  Step    500 (epoch 0)  |  Loss: 6.9553  |  PPL: 1048.73  |  LR: 0.019960  |  0.1 steps/s (2318 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0330 (n=40)
+  ✓ Checkpoint saved: checkpoints/pretrain_1b_fp8_fullcycle\edge_conversational_step500.pt
+  [prune] removed 1 old checkpoint(s), keeping the newest 5
+  Step    505 (epoch 0)  |  Loss: 7.1099  |  PPL: 1224.04  |  LR: 0.019959  |  0.1 steps/s (2403 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0690 (n=40)
+  Step    510 (epoch 0)  |  Loss: 7.0102  |  PPL: 1107.90  |  LR: 0.019956  |  0.1 steps/s (2487 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0194 (n=40)
+  Step    515 (epoch 0)  |  Loss: 7.2075  |  PPL: 1349.48  |  LR: 0.019953  |  0.1 steps/s (2483 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.1092 (n=40)
+  Step    520 (epoch 0)  |  Loss: 7.1126  |  PPL: 1227.37  |  LR: 0.019947  |  0.1 steps/s (2486 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.1410 (n=40)
+  Step    525 (epoch 0)  |  Loss: 7.0775  |  PPL: 1185.04  |  LR: 0.019940  |  0.1 steps/s (2487 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0856 (n=40)
+  Step    530 (epoch 0)  |  Loss: 7.1238  |  PPL: 1241.14  |  LR: 0.019932  |  0.1 steps/s (2483 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0562 (n=40)
+  Step    535 (epoch 0)  |  Loss: 7.2879  |  PPL: 1462.48  |  LR: 0.019922  |  0.1 steps/s (2487 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.1171 (n=40)
+  Step    540 (epoch 0)  |  Loss: 7.0401  |  PPL: 1141.54  |  LR: 0.019911  |  0.1 steps/s (2486 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0711 (n=40)
+  Step    545 (epoch 0)  |  Loss: 7.1437  |  PPL: 1266.11  |  LR: 0.019898  |  0.1 steps/s (2485 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.1197 (n=40)
+  Step    550 (epoch 0)  |  Loss: 7.1971  |  PPL: 1335.52  |  LR: 0.019884  |  0.1 steps/s (2487 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.1672 (n=40)
+  Step    555 (epoch 0)  |  Loss: 7.1842  |  PPL: 1318.45  |  LR: 0.019869  |  0.1 steps/s (2486 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.1046 (n=40)
+  Step    560 (epoch 0)  |  Loss: 7.0097  |  PPL: 1107.31  |  LR: 0.019852  |  0.1 steps/s (2483 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0764 (n=40)
+  Step    565 (epoch 0)  |  Loss: 6.9051  |  PPL: 997.31  |  LR: 0.019833  |  0.1 steps/s (2487 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9371 (n=40)
+  Step    570 (epoch 0)  |  Loss: 7.1552  |  PPL: 1280.80  |  LR: 0.019813  |  0.1 steps/s (2486 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0945 (n=40)
+  Step    575 (epoch 0)  |  Loss: 7.0547  |  PPL: 1158.29  |  LR: 0.019792  |  0.1 steps/s (2486 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9969 (n=40)
+  Step    580 (epoch 0)  |  Loss: 6.8940  |  PPL: 986.36  |  LR: 0.019769  |  0.1 steps/s (2484 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0608 (n=40)
+  Step    585 (epoch 0)  |  Loss: 7.0164  |  PPL: 1114.73  |  LR: 0.019745  |  0.1 steps/s (2486 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0376 (n=40)
+  Step    590 (epoch 0)  |  Loss: 7.0276  |  PPL: 1127.35  |  LR: 0.019720  |  0.1 steps/s (2487 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0602 (n=40)
+  Step    595 (epoch 0)  |  Loss: 7.0335  |  PPL: 1134.03  |  LR: 0.019693  |  0.1 steps/s (2486 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0340 (n=40)
+  Step    600 (epoch 0)  |  Loss: 7.1214  |  PPL: 1238.22  |  LR: 0.019664  |  0.1 steps/s (2479 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0447 (n=40)
+  ✓ Checkpoint saved: checkpoints/pretrain_1b_fp8_fullcycle\edge_conversational_step600.pt
+  [prune] removed 1 old checkpoint(s), keeping the newest 5
+  Step    605 (epoch 0)  |  Loss: 6.9652  |  PPL: 1059.14  |  LR: 0.019634  |  0.1 steps/s (2567 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0165 (n=40)
+  Step    610 (epoch 0)  |  Loss: 6.8805  |  PPL: 973.10  |  LR: 0.019603  |  0.1 steps/s (2662 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9721 (n=40)
+  Step    615 (epoch 0)  |  Loss: 7.0601  |  PPL: 1164.57  |  LR: 0.019570  |  0.1 steps/s (2663 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0443 (n=40)
+  Step    620 (epoch 0)  |  Loss: 7.0518  |  PPL: 1154.97  |  LR: 0.019536  |  0.1 steps/s (2662 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0404 (n=40)
+  Step    625 (epoch 0)  |  Loss: 7.2163  |  PPL: 1361.42  |  LR: 0.019501  |  0.1 steps/s (2662 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0218 (n=40)
+  Step    630 (epoch 0)  |  Loss: 6.9887  |  PPL: 1084.27  |  LR: 0.019464  |  0.1 steps/s (2661 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9796 (n=40)
+  Step    635 (epoch 0)  |  Loss: 6.9499  |  PPL: 1043.01  |  LR: 0.019426  |  0.1 steps/s (2651 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0058 (n=40)
+  Step    640 (epoch 0)  |  Loss: 6.9678  |  PPL: 1061.89  |  LR: 0.019386  |  0.1 steps/s (2649 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9837 (n=40)
+  Step    645 (epoch 0)  |  Loss: 7.0115  |  PPL: 1109.29  |  LR: 0.019345  |  0.1 steps/s (2661 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0260 (n=40)
+  Step    650 (epoch 0)  |  Loss: 7.0924  |  PPL: 1202.78  |  LR: 0.019303  |  0.1 steps/s (2665 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0926 (n=40)
+  Step    655 (epoch 0)  |  Loss: 7.0579  |  PPL: 1161.98  |  LR: 0.019259  |  0.1 steps/s (2663 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0227 (n=40)
+  Step    660 (epoch 0)  |  Loss: 7.0400  |  PPL: 1141.37  |  LR: 0.019214  |  0.1 steps/s (2666 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9869 (n=40)
+  Step    665 (epoch 0)  |  Loss: 6.8578  |  PPL: 951.24  |  LR: 0.019168  |  0.1 steps/s (2665 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9815 (n=40)
+  Step    670 (epoch 0)  |  Loss: 6.9733  |  PPL: 1067.74  |  LR: 0.019120  |  0.1 steps/s (2665 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9531 (n=40)
+  Step    675 (epoch 0)  |  Loss: 6.8879  |  PPL: 980.34  |  LR: 0.019071  |  0.1 steps/s (2666 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9676 (n=40)
+  Step    680 (epoch 0)  |  Loss: 7.1352  |  PPL: 1255.35  |  LR: 0.019020  |  0.1 steps/s (2665 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0283 (n=40)
+  Step    685 (epoch 0)  |  Loss: 6.8069  |  PPL: 904.08  |  LR: 0.018969  |  0.1 steps/s (2663 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8949 (n=40)
+  Step    690 (epoch 0)  |  Loss: 6.8754  |  PPL: 968.19  |  LR: 0.018916  |  0.1 steps/s (2664 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9763 (n=40)
+  Step    695 (epoch 0)  |  Loss: 6.9280  |  PPL: 1020.44  |  LR: 0.018861  |  0.1 steps/s (2665 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9243 (n=40)
+  Step    700 (epoch 0)  |  Loss: 6.9406  |  PPL: 1033.36  |  LR: 0.018806  |  0.1 steps/s (2657 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9911 (n=40)
+  ✓ Checkpoint saved: checkpoints/pretrain_1b_fp8_fullcycle\edge_conversational_step700.pt
+  [prune] removed 1 old checkpoint(s), keeping the newest 5
+  Step    705 (epoch 0)  |  Loss: 6.8852  |  PPL: 977.73  |  LR: 0.018749  |  0.1 steps/s (2762 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9328 (n=40)
+  Step    710 (epoch 0)  |  Loss: 7.0355  |  PPL: 1136.31  |  LR: 0.018690  |  0.1 steps/s (2868 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9859 (n=40)
+  Step    715 (epoch 0)  |  Loss: 7.0196  |  PPL: 1118.39  |  LR: 0.018631  |  0.1 steps/s (2869 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0173 (n=40)
+  Step    720 (epoch 0)  |  Loss: 7.0107  |  PPL: 1108.47  |  LR: 0.018570  |  0.1 steps/s (2868 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9475 (n=40)
+  Step    725 (epoch 0)  |  Loss: 6.8554  |  PPL: 949.02  |  LR: 0.018508  |  0.1 steps/s (2865 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9171 (n=40)
+  Step    730 (epoch 0)  |  Loss: 7.1013  |  PPL: 1213.53  |  LR: 0.018445  |  0.1 steps/s (2869 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9468 (n=40)
+  Step    735 (epoch 0)  |  Loss: 6.9918  |  PPL: 1087.66  |  LR: 0.018380  |  0.1 steps/s (2868 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9860 (n=40)
+  Step    740 (epoch 0)  |  Loss: 6.9213  |  PPL: 1013.62  |  LR: 0.018315  |  0.1 steps/s (2869 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9453 (n=40)
+  Step    745 (epoch 0)  |  Loss: 6.9296  |  PPL: 1022.09  |  LR: 0.018248  |  0.1 steps/s (2869 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9319 (n=40)
+  Step    750 (epoch 0)  |  Loss: 6.8032  |  PPL: 900.69  |  LR: 0.018180  |  0.1 steps/s (2869 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9105 (n=40)
+  Step    755 (epoch 0)  |  Loss: 7.0551  |  PPL: 1158.72  |  LR: 0.018110  |  0.1 steps/s (2868 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9652 (n=40)
+  Step    760 (epoch 0)  |  Loss: 7.0083  |  PPL: 1105.75  |  LR: 0.018040  |  0.1 steps/s (2865 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9606 (n=40)
+  Step    765 (epoch 0)  |  Loss: 6.9281  |  PPL: 1020.57  |  LR: 0.017968  |  0.1 steps/s (2868 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9295 (n=40)
+  Step    770 (epoch 0)  |  Loss: 6.9784  |  PPL: 1073.15  |  LR: 0.017895  |  0.1 steps/s (2869 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9453 (n=40)
+  Step    775 (epoch 0)  |  Loss: 6.9714  |  PPL: 1065.67  |  LR: 0.017821  |  0.1 steps/s (2865 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 7.0078 (n=40)
+  Step    780 (epoch 0)  |  Loss: 6.8830  |  PPL: 975.59  |  LR: 0.017746  |  0.1 steps/s (2869 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8970 (n=40)
+  Step    785 (epoch 0)  |  Loss: 6.9527  |  PPL: 1045.94  |  LR: 0.017670  |  0.1 steps/s (2869 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9751 (n=40)
+  Step    790 (epoch 0)  |  Loss: 6.9659  |  PPL: 1059.90  |  LR: 0.017592  |  0.1 steps/s (2869 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9376 (n=40)
+  Step    795 (epoch 0)  |  Loss: 6.8673  |  PPL: 960.38  |  LR: 0.017514  |  0.1 steps/s (2868 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9326 (n=40)
+  Step    800 (epoch 0)  |  Loss: 6.9586  |  PPL: 1052.16  |  LR: 0.017434  |  0.1 steps/s (2859 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9402 (n=40)
+  ✓ Checkpoint saved: checkpoints/pretrain_1b_fp8_fullcycle\edge_conversational_step800.pt
+  [prune] removed 1 old checkpoint(s), keeping the newest 5
+  Step    805 (epoch 0)  |  Loss: 6.9902  |  PPL: 1085.89  |  LR: 0.017353  |  0.1 steps/s (2968 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9260 (n=40)
+  Step    810 (epoch 0)  |  Loss: 7.0402  |  PPL: 1141.66  |  LR: 0.017272  |  0.1 steps/s (3109 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9335 (n=40)
+  Step    815 (epoch 0)  |  Loss: 6.9127  |  PPL: 1004.94  |  LR: 0.017189  |  0.1 steps/s (3108 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8889 (n=40)
+  Step    820 (epoch 0)  |  Loss: 6.9440  |  PPL: 1036.86  |  LR: 0.017105  |  0.1 steps/s (3109 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9488 (n=40)
+  Step    825 (epoch 0)  |  Loss: 6.9957  |  PPL: 1091.89  |  LR: 0.017020  |  0.1 steps/s (3109 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9575 (n=40)
+  Step    830 (epoch 0)  |  Loss: 6.9451  |  PPL: 1038.00  |  LR: 0.016934  |  0.1 steps/s (3108 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9852 (n=40)
+  Step    835 (epoch 0)  |  Loss: 6.9223  |  PPL: 1014.66  |  LR: 0.016847  |  0.1 steps/s (3108 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9764 (n=40)
+  Step    840 (epoch 0)  |  Loss: 7.0491  |  PPL: 1151.87  |  LR: 0.016759  |  0.1 steps/s (3109 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9426 (n=40)
+  Step    845 (epoch 0)  |  Loss: 6.8967  |  PPL: 989.03  |  LR: 0.016670  |  0.1 steps/s (3108 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9096 (n=40)
+  Step    850 (epoch 0)  |  Loss: 6.8543  |  PPL: 947.98  |  LR: 0.016580  |  0.1 steps/s (3109 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9242 (n=40)
+  Step    855 (epoch 0)  |  Loss: 6.8560  |  PPL: 949.58  |  LR: 0.016489  |  0.1 steps/s (3109 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8498 (n=40)
+  Step    860 (epoch 0)  |  Loss: 6.9939  |  PPL: 1089.92  |  LR: 0.016397  |  0.1 steps/s (3109 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9054 (n=40)
+  Step    865 (epoch 0)  |  Loss: 6.8900  |  PPL: 982.37  |  LR: 0.016304  |  0.1 steps/s (3108 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9101 (n=40)
+  Step    870 (epoch 0)  |  Loss: 6.8779  |  PPL: 970.58  |  LR: 0.016211  |  0.1 steps/s (3109 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9575 (n=40)
+  Step    875 (epoch 0)  |  Loss: 6.8075  |  PPL: 904.59  |  LR: 0.016116  |  0.1 steps/s (3108 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9307 (n=40)
+  Step    880 (epoch 0)  |  Loss: 6.9613  |  PPL: 1054.95  |  LR: 0.016020  |  0.1 steps/s (3109 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9226 (n=40)
+  Step    885 (epoch 0)  |  Loss: 6.8841  |  PPL: 976.64  |  LR: 0.015924  |  0.1 steps/s (3108 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9210 (n=40)
+  Step    890 (epoch 0)  |  Loss: 7.0375  |  PPL: 1138.49  |  LR: 0.015827  |  0.1 steps/s (3109 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9403 (n=40)
+  Step    895 (epoch 0)  |  Loss: 6.9837  |  PPL: 1078.90  |  LR: 0.015728  |  0.1 steps/s (3109 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8967 (n=40)
+  Step    900 (epoch 0)  |  Loss: 6.8644  |  PPL: 957.58  |  LR: 0.015629  |  0.1 steps/s (3097 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9027 (n=40)
+  ✓ Checkpoint saved: checkpoints/pretrain_1b_fp8_fullcycle\edge_conversational_step900.pt
+  [prune] removed 1 old checkpoint(s), keeping the newest 5
+  Step    905 (epoch 0)  |  Loss: 6.9460  |  PPL: 1038.96  |  LR: 0.015530  |  0.1 steps/s (3252 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9631 (n=40)
+  Step    910 (epoch 0)  |  Loss: 6.7674  |  PPL: 869.08  |  LR: 0.015429  |  0.1 steps/s (3397 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8641 (n=40)
+  Step    915 (epoch 0)  |  Loss: 6.8689  |  PPL: 961.89  |  LR: 0.015328  |  0.1 steps/s (3397 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9514 (n=40)
+  Step    920 (epoch 0)  |  Loss: 6.7949  |  PPL: 893.26  |  LR: 0.015225  |  0.1 steps/s (3397 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8503 (n=40)
+  Step    925 (epoch 0)  |  Loss: 6.8750  |  PPL: 967.77  |  LR: 0.015122  |  0.1 steps/s (3397 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8431 (n=40)
+  Step    930 (epoch 0)  |  Loss: 6.8552  |  PPL: 948.83  |  LR: 0.015019  |  0.1 steps/s (3397 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8685 (n=40)
+  Step    935 (epoch 0)  |  Loss: 7.0215  |  PPL: 1120.42  |  LR: 0.014914  |  0.1 steps/s (3397 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9229 (n=40)
+  Step    940 (epoch 0)  |  Loss: 6.9649  |  PPL: 1058.82  |  LR: 0.014809  |  0.1 steps/s (3397 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9342 (n=40)
+  Step    945 (epoch 0)  |  Loss: 6.9327  |  PPL: 1025.25  |  LR: 0.014703  |  0.1 steps/s (3397 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9322 (n=40)
+  Step    950 (epoch 0)  |  Loss: 6.8763  |  PPL: 969.07  |  LR: 0.014597  |  0.1 steps/s (3396 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8867 (n=40)
+  Step    955 (epoch 0)  |  Loss: 6.8655  |  PPL: 958.61  |  LR: 0.014489  |  0.1 steps/s (3397 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8731 (n=40)
+  Step    960 (epoch 0)  |  Loss: 6.7700  |  PPL: 871.27  |  LR: 0.014381  |  0.1 steps/s (3396 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9201 (n=40)
+  Step    965 (epoch 0)  |  Loss: 7.0534  |  PPL: 1156.83  |  LR: 0.014273  |  0.1 steps/s (3397 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9569 (n=40)
+  Step    970 (epoch 0)  |  Loss: 6.9405  |  PPL: 1033.25  |  LR: 0.014164  |  0.1 steps/s (3396 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8784 (n=40)
+  Step    975 (epoch 0)  |  Loss: 6.6673  |  PPL: 786.27  |  LR: 0.014054  |  0.1 steps/s (3397 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8003 (n=40)
+  Step    980 (epoch 0)  |  Loss: 6.8752  |  PPL: 968.00  |  LR: 0.013944  |  0.1 steps/s (3397 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9015 (n=40)
+  Step    985 (epoch 0)  |  Loss: 6.8784  |  PPL: 971.07  |  LR: 0.013833  |  0.1 steps/s (3397 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8931 (n=40)
+  Step    990 (epoch 0)  |  Loss: 6.9555  |  PPL: 1048.87  |  LR: 0.013721  |  0.1 steps/s (3397 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9190 (n=40)
+  Step    995 (epoch 0)  |  Loss: 6.8037  |  PPL: 901.18  |  LR: 0.013609  |  0.1 steps/s (3397 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8673 (n=40)
+  Step   1000 (epoch 0)  |  Loss: 6.8024  |  PPL: 900.04  |  LR: 0.013496  |  0.1 steps/s (3384 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8383 (n=40)
+  ✓ Checkpoint saved: checkpoints/pretrain_1b_fp8_fullcycle\edge_conversational_step1000.pt
+  [prune] removed 1 old checkpoint(s), keeping the newest 5
+  Step   1005 (epoch 0)  |  Loss: 6.8972  |  PPL: 989.55  |  LR: 0.013383  |  0.1 steps/s (3581 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8956 (n=40)
+  Step   1010 (epoch 0)  |  Loss: 6.9793  |  PPL: 1074.12  |  LR: 0.013270  |  0.1 steps/s (3758 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8774 (n=40)
+  Step   1015 (epoch 0)  |  Loss: 6.8884  |  PPL: 980.88  |  LR: 0.013156  |  0.1 steps/s (3758 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9452 (n=40)
+  Step   1020 (epoch 0)  |  Loss: 6.8282  |  PPL: 923.50  |  LR: 0.013041  |  0.1 steps/s (3760 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9446 (n=40)
+  Step   1025 (epoch 0)  |  Loss: 6.7433  |  PPL: 848.37  |  LR: 0.012926  |  0.1 steps/s (3759 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8570 (n=40)
+  Step   1030 (epoch 0)  |  Loss: 6.9412  |  PPL: 1033.97  |  LR: 0.012811  |  0.1 steps/s (3756 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9566 (n=40)
+  Step   1035 (epoch 0)  |  Loss: 7.0330  |  PPL: 1133.38  |  LR: 0.012695  |  0.1 steps/s (3758 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8754 (n=40)
+  Step   1040 (epoch 0)  |  Loss: 6.9276  |  PPL: 1020.03  |  LR: 0.012579  |  0.1 steps/s (3758 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8393 (n=40)
+  Step   1045 (epoch 0)  |  Loss: 6.8320  |  PPL: 927.08  |  LR: 0.012462  |  0.1 steps/s (3761 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8761 (n=40)
+  Step   1050 (epoch 0)  |  Loss: 6.8419  |  PPL: 936.28  |  LR: 0.012345  |  0.1 steps/s (3757 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8414 (n=40)
+  Step   1055 (epoch 0)  |  Loss: 6.8257  |  PPL: 921.25  |  LR: 0.012228  |  0.1 steps/s (3759 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8442 (n=40)
+  Step   1060 (epoch 0)  |  Loss: 6.9183  |  PPL: 1010.62  |  LR: 0.012110  |  0.1 steps/s (3759 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8687 (n=40)
+  Step   1065 (epoch 0)  |  Loss: 7.1258  |  PPL: 1243.60  |  LR: 0.011992  |  0.1 steps/s (3754 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9315 (n=40)
+  Step   1070 (epoch 0)  |  Loss: 6.9716  |  PPL: 1065.88  |  LR: 0.011874  |  0.1 steps/s (3756 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8798 (n=40)
+  Step   1075 (epoch 0)  |  Loss: 6.6934  |  PPL: 807.09  |  LR: 0.011755  |  0.1 steps/s (3758 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8676 (n=40)
+  Step   1080 (epoch 0)  |  Loss: 6.9460  |  PPL: 1038.98  |  LR: 0.011636  |  0.1 steps/s (3759 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9198 (n=40)
+  Step   1085 (epoch 0)  |  Loss: 7.0134  |  PPL: 1111.47  |  LR: 0.011517  |  0.1 steps/s (3757 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9281 (n=40)
+  Step   1090 (epoch 0)  |  Loss: 6.8281  |  PPL: 923.44  |  LR: 0.011398  |  0.1 steps/s (3757 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8632 (n=40)
+  Step   1095 (epoch 0)  |  Loss: 6.8634  |  PPL: 956.59  |  LR: 0.011279  |  0.1 steps/s (3758 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8527 (n=40)
+  Step   1100 (epoch 0)  |  Loss: 6.9792  |  PPL: 1074.11  |  LR: 0.011159  |  0.1 steps/s (3745 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8352 (n=40)
+  ✓ Checkpoint saved: checkpoints/pretrain_1b_fp8_fullcycle\edge_conversational_step1100.pt
+  [prune] removed 1 old checkpoint(s), keeping the newest 5
+  Step   1105 (epoch 0)  |  Loss: 6.7744  |  PPL: 875.18  |  LR: 0.011039  |  0.1 steps/s (3989 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8900 (n=40)
+  Step   1110 (epoch 0)  |  Loss: 6.9744  |  PPL: 1068.95  |  LR: 0.010919  |  0.1 steps/s (4207 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9278 (n=40)
+  Step   1115 (epoch 0)  |  Loss: 6.8532  |  PPL: 946.94  |  LR: 0.010799  |  0.1 steps/s (4205 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9207 (n=40)
+  Step   1120 (epoch 0)  |  Loss: 6.8651  |  PPL: 958.29  |  LR: 0.010679  |  0.1 steps/s (4207 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8803 (n=40)
+  Step   1125 (epoch 0)  |  Loss: 6.8479  |  PPL: 941.89  |  LR: 0.010559  |  0.1 steps/s (4206 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8800 (n=40)
+  Step   1130 (epoch 0)  |  Loss: 6.9185  |  PPL: 1010.81  |  LR: 0.010438  |  0.1 steps/s (4207 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9058 (n=40)
+  Step   1135 (epoch 0)  |  Loss: 6.9173  |  PPL: 1009.57  |  LR: 0.010318  |  0.1 steps/s (4207 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8416 (n=40)
+  Step   1140 (epoch 0)  |  Loss: 6.7422  |  PPL: 847.46  |  LR: 0.010197  |  0.1 steps/s (4207 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8653 (n=40)
+  Step   1145 (epoch 0)  |  Loss: 6.8632  |  PPL: 956.39  |  LR: 0.010076  |  0.1 steps/s (4207 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9263 (n=40)
+  Step   1150 (epoch 0)  |  Loss: 6.8267  |  PPL: 922.14  |  LR: 0.009956  |  0.1 steps/s (4207 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8425 (n=40)
+  Step   1155 (epoch 0)  |  Loss: 6.8971  |  PPL: 989.42  |  LR: 0.009835  |  0.1 steps/s (4207 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8051 (n=40)
+  Step   1160 (epoch 0)  |  Loss: 6.9271  |  PPL: 1019.56  |  LR: 0.009715  |  0.1 steps/s (4207 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9017 (n=40)
+  Step   1165 (epoch 0)  |  Loss: 6.9070  |  PPL: 999.21  |  LR: 0.009594  |  0.1 steps/s (4205 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8242 (n=40)
+  Step   1170 (epoch 0)  |  Loss: 6.8682  |  PPL: 961.22  |  LR: 0.009474  |  0.1 steps/s (4207 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8891 (n=40)
+  Step   1175 (epoch 0)  |  Loss: 6.9349  |  PPL: 1027.50  |  LR: 0.009353  |  0.1 steps/s (4206 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9307 (n=40)
+  Step   1180 (epoch 0)  |  Loss: 6.8699  |  PPL: 962.84  |  LR: 0.009233  |  0.1 steps/s (4206 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8669 (n=40)
+  Step   1185 (epoch 0)  |  Loss: 6.6897  |  PPL: 804.06  |  LR: 0.009113  |  0.1 steps/s (4206 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8826 (n=40)
+  Step   1190 (epoch 0)  |  Loss: 6.7957  |  PPL: 893.96  |  LR: 0.008993  |  0.1 steps/s (4206 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8529 (n=40)
+  Step   1195 (epoch 0)  |  Loss: 6.6796  |  PPL: 796.02  |  LR: 0.008873  |  0.1 steps/s (4206 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8115 (n=40)
+  Step   1200 (epoch 0)  |  Loss: 6.8193  |  PPL: 915.37  |  LR: 0.008753  |  0.1 steps/s (4186 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8530 (n=40)
+  ✓ Checkpoint saved: checkpoints/pretrain_1b_fp8_fullcycle\edge_conversational_step1200.pt
+  [prune] removed 1 old checkpoint(s), keeping the newest 5
+  Step   1205 (epoch 0)  |  Loss: 6.7825  |  PPL: 882.26  |  LR: 0.008634  |  0.1 steps/s (4443 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8702 (n=40)
+  Step   1210 (epoch 0)  |  Loss: 6.9089  |  PPL: 1001.15  |  LR: 0.008514  |  0.1 steps/s (4729 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8362 (n=40)
+  Step   1215 (epoch 0)  |  Loss: 6.9660  |  PPL: 1059.93  |  LR: 0.008395  |  0.1 steps/s (4731 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9456 (n=40)
+  Step   1220 (epoch 0)  |  Loss: 6.8594  |  PPL: 952.82  |  LR: 0.008276  |  0.1 steps/s (4727 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9118 (n=40)
+  Step   1225 (epoch 0)  |  Loss: 6.7651  |  PPL: 867.08  |  LR: 0.008157  |  0.1 steps/s (4730 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8322 (n=40)
+  Step   1230 (epoch 0)  |  Loss: 6.7568  |  PPL: 859.87  |  LR: 0.008039  |  0.1 steps/s (4729 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8601 (n=40)
+  Step   1235 (epoch 0)  |  Loss: 6.6381  |  PPL: 763.61  |  LR: 0.007921  |  0.1 steps/s (4728 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.7441 (n=40)
+  Step   1240 (epoch 0)  |  Loss: 6.8511  |  PPL: 944.87  |  LR: 0.007803  |  0.1 steps/s (4730 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.7713 (n=40)
+  Step   1245 (epoch 0)  |  Loss: 6.8393  |  PPL: 933.82  |  LR: 0.007685  |  0.1 steps/s (4729 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.7701 (n=40)
+  Step   1250 (epoch 0)  |  Loss: 6.8854  |  PPL: 977.92  |  LR: 0.007568  |  0.1 steps/s (4730 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8926 (n=40)
+  Step   1255 (epoch 0)  |  Loss: 6.8977  |  PPL: 989.97  |  LR: 0.007451  |  0.1 steps/s (4729 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8786 (n=40)
+  Step   1260 (epoch 0)  |  Loss: 7.1250  |  PPL: 1242.71  |  LR: 0.007335  |  0.1 steps/s (4729 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.9503 (n=40)
+  Step   1265 (epoch 0)  |  Loss: 6.8326  |  PPL: 927.64  |  LR: 0.007219  |  0.1 steps/s (4729 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8253 (n=40)
+  Step   1270 (epoch 0)  |  Loss: 6.9210  |  PPL: 1013.37  |  LR: 0.007103  |  0.1 steps/s (4728 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8862 (n=40)
+  Step   1275 (epoch 0)  |  Loss: 6.8499  |  PPL: 943.79  |  LR: 0.006988  |  0.1 steps/s (4730 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8361 (n=40)
+  Step   1280 (epoch 0)  |  Loss: 6.9485  |  PPL: 1041.56  |  LR: 0.006873  |  0.1 steps/s (4729 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8442 (n=40)
+  Step   1285 (epoch 0)  |  Loss: 6.7988  |  PPL: 896.75  |  LR: 0.006759  |  0.1 steps/s (4729 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8190 (n=40)
+  Step   1290 (epoch 0)  |  Loss: 6.7388  |  PPL: 844.54  |  LR: 0.006645  |  0.1 steps/s (4728 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8388 (n=40)
+  Step   1295 (epoch 0)  |  Loss: 6.8255  |  PPL: 921.06  |  LR: 0.006531  |  0.1 steps/s (4731 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8319 (n=40)
+  Step   1300 (epoch 0)  |  Loss: 6.8766  |  PPL: 969.29  |  LR: 0.006419  |  0.1 steps/s (4713 tok/s)  |  VRAM: 3.14/3.44 GB
+    Per-source: FineWeb-Edu: 6.8070 (n=40)
+  ✓ Checkpoint saved: checkpoints/pretrain_1b_fp8_fullcycle\edge_conversational_step1300.pt
+  [prune] removed 1 old checkpoint(s), keeping the newest 5
+
+======================================================================
+TRAINING COMPLETE
+======================================================================
+  Total steps:     1300
+  Total time:       10396.5s (173.3 min)
+  Avg time/step:    7.997s
+  Final checkpoint: checkpoints/pretrain_1b_fp8_fullcycle\edge_conversational.pt
+  Training log:     checkpoints/pretrain_1b_fp8_fullcycle\training_log.csv
+✓ Step 5 complete.

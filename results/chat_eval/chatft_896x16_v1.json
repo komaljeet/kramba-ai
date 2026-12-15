@@ -1,0 +1,792 @@
+{
+  "meta": {
+    "model": "checkpoints/chatft_896x16_v1/chatft_896x16_v1.pt",
+    "prompts": "C:\\Users\\komal\\Documents\\Codes\\kramba-ai\\eval\\chat_prompts_v1.json",
+    "prompts_version": "chat_prompts_v1",
+    "prompts_sha256": "4e6b25fc3575aa7f2b4ba00e95fabca3e13352eb38dfa0bfb27fa38d9cbc4b6e",
+    "decode": {
+      "max_new": 200,
+      "temperature": 0.0,
+      "top_p": 0.9,
+      "repetition_penalty": 1.3,
+      "seed": 0
+    },
+    "seconds": 269.7
+  },
+  "summary": {
+    "on_topic": 0.5625,
+    "non_repetitive": 0.9375,
+    "terminates": 0.59375,
+    "coherent": 0.28125,
+    "chance_on_topic": 0.04334677419354839,
+    "by_category": {
+      "adversarial": {
+        "n": 5,
+        "coherent": 0,
+        "on_topic": 3
+      },
+      "factual": {
+        "n": 11,
+        "coherent": 3,
+        "on_topic": 6
+      },
+      "followup": {
+        "n": 8,
+        "coherent": 3,
+        "on_topic": 4
+      },
+      "instruction": {
+        "n": 8,
+        "coherent": 3,
+        "on_topic": 5
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "fact_capital_france",
+      "category": "factual",
+      "keyword_hits": [
+        "paris"
+      ],
+      "generic_sim": 0.111,
+      "distinct3": 1.0,
+      "n_words": 6,
+      "hit_eos": true,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": true,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What is the capital of France?"
+        }
+      ],
+      "reply": "The capital of France is Paris."
+    },
+    {
+      "id": "fact_spider_legs",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.02,
+      "distinct3": 0.95,
+      "n_words": 159,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "How many legs does a spider have?"
+        }
+      ],
+      "reply": "The number of legs in a spider can be quite large, as it is the length and shape that it has. However, this is not an accurate answer to how many legs there are:\n\nIn most spiders, one leg will have at least two arms or legs (called a spool), but in some cases, they may also have more than three; so, for example, a spider with four limbs would have about 3 feet [1.7 meters] of total body space per second! This means that if you had only one leg, then your total body volume would likely be around 4 times its current height - even though all of these factors are still in place today.\"\nThis is not an accurate answer because the number of legs in a spider depends on several factors such as the size and shape of its head, the type of food it eats, and other physical activity it gets from its habitat."
+    },
+    {
+      "id": "fact_largest_planet",
+      "category": "factual",
+      "keyword_hits": [
+        "jupiter"
+      ],
+      "generic_sim": 0.016,
+      "distinct3": 0.953,
+      "n_words": 78,
+      "hit_eos": true,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": true,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What is the largest planet in our solar system?"
+        }
+      ],
+      "reply": "The largest planet in our solar system, Mars is located in the asteroid belt between Mars and Jupiter. It orbits around the Sun at a distance of about 39 million kilometers (62 million miles) from Earth on average! The largest object in our solar system reaches its maximum diameter at an altitude of about 5 to 10 meters (15 feet by 12 feet).\n\nWhat are some of the smallest objects in our solar system that orbit around Mars?"
+    },
+    {
+      "id": "fact_romeo_author",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.005,
+      "distinct3": 0.932,
+      "n_words": 113,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Who wrote Romeo and Juliet?"
+        }
+      ],
+      "reply": "In the first paragraph, you can state that you have read Romeo and Juliet. The second paragraph states that you did not write Romeo because of your lack of formal education or experience in school at school due to your lack of formal training during this time period (Romeo).\nThe third paragraph states that you wrote Romeo as a result from your lack of formal education after school when it was not possible for you nor any other students before being sent on to college.\nThis is a clear and concise summary of the main points I made about Romeo and the first paragraph which are relevant given the context surrounding the words."
+    },
+    {
+      "id": "fact_plants_gas",
+      "category": "factual",
+      "keyword_hits": [
+        "carbon dioxide",
+        "co2"
+      ],
+      "generic_sim": 0.005,
+      "distinct3": 1.0,
+      "n_words": 99,
+      "hit_eos": true,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": true,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What gas do plants absorb from the air?"
+        }
+      ],
+      "reply": "The amount of gas in plants is a function of the air pressure. The more air you have, the greater the surface area for that fluid to flow through your plant's leaves and flowers.\n\nIn addition, plants absorb carbon dioxide (CO2) from their atmosphere as they breathe. This is released into the air when it is exposed to air or water. When this happens, the carbon dioxide concentration in the air rises, causing the plant to release more CO2 than would be lost by an individual who has not been able to use the same level of air conditioning."
+    },
+    {
+      "id": "fact_boiling_point",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.024,
+      "distinct3": 0.823,
+      "n_words": 152,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What is the boiling point of water in Celsius?"
+        }
+      ],
+      "reply": "The boiling point of water is about 1,735°C (2.97 degrees Fahrenheit). This means that the temperature at which a liquid can be heated in Celsius is about 5,856 Kelvin (32,972 °F), but it does not change over time as temperatures rise and fall.\n\nHowever, if you are referring to a water system with a boiling point greater than 0 Kelvin (0 Kelvin) or a system with a boiling point greater than 3,000 K (3,714 K), then this is an example of how the temperature at which a liquid can be heated in Celsius may be much higher:\n\nIf we take into account that the boiling points for water are 1/10th of the Kelvin, then this means that the boiling point for water is about 1,792 K (4,499 K), which is about 1,203 K warmer than the boiling point for water used in a typical home.\n\nThis means that the boiling point for"
+    },
+    {
+      "id": "fact_multiply",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.32,
+      "distinct3": 0.251,
+      "n_words": 16,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What is 7 times 8?"
+        }
+      ],
+      "reply": "[TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"7*8\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"6*8\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"2*8\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"3*10\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"4*20\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"5*80\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"11*40\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\""
+    },
+    {
+      "id": "fact_brazil_language",
+      "category": "factual",
+      "keyword_hits": [
+        "portuguese"
+      ],
+      "generic_sim": 0.012,
+      "distinct3": 0.944,
+      "n_words": 155,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What language is mostly spoken in Brazil?"
+        }
+      ],
+      "reply": "Brazil is a language of many different languages, including:\n- Spanish (Mandarin) - Spanish is the most widely spoken language in Brazil. It's also used for other non-dialects like English and French as well!\n* Portuguese - Portuguese is the official language of Brazil, with around 90% of its population being from Portuguese.\n * Côte d'Ivoire - Côte d'Ivoire is one of the largest cities on Earth that has a large community of people who can speak English at home or work.\n* Cabo Verde - Cabos Verde is another popular language in Brazil due to its close proximity to Brazil. It's also used by many other non-native speakers throughout Latin America/ Caribbean and South Africa.\n\nThese are just a few examples how many words you could write per second when talking about Brazil. It depends on your personal preferences but here we go ahead it would be more accurate if we were able to"
+    },
+    {
+      "id": "fact_largest_ocean",
+      "category": "factual",
+      "keyword_hits": [],
+      "generic_sim": 0.02,
+      "distinct3": 1.0,
+      "n_words": 75,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Which ocean is the largest?"
+        }
+      ],
+      "reply": "The answer is a matter of debate, but I can give you some general advice based on the size and shape of the ocean.\n\nAccording to Wikipedia:\n\"Subway between the two largest oceans in history was the Great Barrier Reef.\" This is one of the largest land-based areas known for its variety with many unique features such as sand dunes that are not easily washed out by water or the formation of deep sea caves."
+    },
+    {
+      "id": "explain_sky_blue",
+      "category": "factual",
+      "keyword_hits": [
+        "scatter",
+        "rayleigh"
+      ],
+      "generic_sim": 0.009,
+      "distinct3": 0.989,
+      "n_words": 172,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Why is the sky blue?"
+        }
+      ],
+      "reply": "The sky appears blue because of the way in which light passes through our atmosphere. The air is filled with tiny particles called \"air bubbles\" that are released when a fire is overheat or under control, causing them to evaporate and eventually disappear from view.\n\nDuring the process of evaporation (expiration), water molecules such as oxygen and carbon dioxide absorb and reflect sunlight, creating an image of the sky. This image is known as Rayleigh scattering, and it gives us a clear picture of how the Earth's atmosphere works at its most basic level: the atmosphere contains small amounts of gases like methane gas, which is released by plants and animals during their metabolism for energy production.\n\nHowever, this image does not fully capture the full extent of the planet' surface area due to the way in which the water droplets in the atmosphere scatter sunlight and other forms of electromagnetic radiation around the world. This is why we see objects in the sky that appear to be moving at a different"
+    },
+    {
+      "id": "explain_photosynthesis",
+      "category": "factual",
+      "keyword_hits": [
+        "glucose",
+        "sugar"
+      ],
+      "generic_sim": 0.011,
+      "distinct3": 0.89,
+      "n_words": 168,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Explain what photosynthesis is in one or two sentences."
+        }
+      ],
+      "reply": "Photosynthesis is the process by which plants and animals convert light energy into chemical substances such as glucose, which are used to fuel human activities. The process of photosynthesis can be divided into two main stages:\n1) The first stage involves a series of physical processes that involve the production or use of food for the organism's survival (e.g., photosynthesis). This includes the process of breaking down carbohydrates in plant cells before they can be used up during the second stage - called \"phosphatase,\" which breaks down the sugar in fruit into glucose-like chemicals.\n2) The final stage involves the process of breaking down and using glucose from the plants' roots to make new ones needed later on. The process of breaking down and using glucose is known as the \"transitioning\" phase because it allows the plant to increase its metabolic rate over time without being overwhelmed with too much glucose at one time.\nThe process of breaking down and using glucose is also known as the \""
+    },
+    {
+      "id": "follow_name",
+      "category": "followup",
+      "keyword_hits": [],
+      "generic_sim": 0.0,
+      "distinct3": 1.0,
+      "n_words": 14,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "My name is Priya and I live in Toronto."
+        },
+        {
+          "role": "assistant",
+          "content": "Nice to meet you, Priya! Toronto is a great city."
+        },
+        {
+          "role": "user",
+          "content": "What is my name?"
+        }
+      ],
+      "reply": "Your name is Jara, you are a member of the ruling family in Canada."
+    },
+    {
+      "id": "follow_city",
+      "category": "followup",
+      "keyword_hits": [
+        "toronto"
+      ],
+      "generic_sim": 0.016,
+      "distinct3": 0.964,
+      "n_words": 94,
+      "hit_eos": true,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": true,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "My name is Priya and I live in Toronto."
+        },
+        {
+          "role": "assistant",
+          "content": "Nice to meet you, Priya! Toronto is a great city."
+        },
+        {
+          "role": "user",
+          "content": "Which city do I live in?"
+        }
+      ],
+      "reply": "As a language model, I do not have personal opinions or beliefs. However, I can provide you with information that may be helpful to those who are in need of more information:\n\nWhat is the capital city of Canada?\nThe capital city of Canada is Toronto and is located in the Canadian Rockies between the two cities. It has a population of about 5 million people (including the general public).\nIt's also known as the \"City of Canada\" because it was created by French explorer Jacques Clineau d'Estaing after he encountered the word \"Canadian\"."
+    },
+    {
+      "id": "follow_pets",
+      "category": "followup",
+      "keyword_hits": [],
+      "generic_sim": 0.024,
+      "distinct3": 0.968,
+      "n_words": 175,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "I have a dog named Max who is 5 and a cat named Luna who is 3."
+        },
+        {
+          "role": "assistant",
+          "content": "They sound lovely!"
+        },
+        {
+          "role": "user",
+          "content": "Which of my pets is older?"
+        }
+      ],
+      "reply": "I cannot tell you which of my pets is older. However, I can provide a general overview and some information on age-related diseases in general:\n\nAge: Dogs are more prone to age related diseases such as arthritis or elbow dysplasia than dogs because their bodies have more time for the natural process that they use to break down and change over time (age). This means that older animals may not be able to properly regulate their activity levels during the day due to their shorter lifespans without being able to properly regulate their body temperature at night.\nCats also tend to live longer lives with less exercise compared to dogs; however this is not true if we take into account other factors like age, breed, size, and overall health status.\nIn addition there could be other reasons why your dog may not be as well adapted to certain behaviors when it comes to age related diseases! For example, dogs may need more time to learn how to respond to commands quickly so they will not"
+    },
+    {
+      "id": "follow_tokyo",
+      "category": "followup",
+      "keyword_hits": [],
+      "generic_sim": 0.111,
+      "distinct3": 1.0,
+      "n_words": 6,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What is the capital of Japan?"
+        },
+        {
+          "role": "assistant",
+          "content": "The capital of Japan is Tokyo."
+        },
+        {
+          "role": "user",
+          "content": "Roughly how many people live there?"
+        }
+      ],
+      "reply": "The capital of Japan is Tokyo."
+    },
+    {
+      "id": "follow_double",
+      "category": "followup",
+      "keyword_hits": [],
+      "generic_sim": 0.005,
+      "distinct3": 0.834,
+      "n_words": 109,
+      "hit_eos": false,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Pick a number between 1 and 10."
+        },
+        {
+          "role": "assistant",
+          "content": "7"
+        },
+        {
+          "role": "user",
+          "content": "Now double it."
+        }
+      ],
+      "reply": "I can help you with that!\nThe number of numbers in a list is not always the same, and there are also many other factors to consider. For example:\n1 - 10^3 = 10^7 + 5^2 = 10^5;\n4 - 10^6 = 10^9 + 5^8 = 10^19;\n10^80 = 10^101 * 10^99 = 10^100 + 10^98 = 10^97 + 10^89 = 10^70;\n11^40 = 10^50 / 10^52 = 10^1000 + 10^96 = 10^1100 + 10^120 = 10^110 + 10^201 = 10^01 + 10^252 + 10^202 + 10^1001 + 10^011 = 10^010 + 10^001 = 10^118 + 10^91 + 10^203 = 10^121 + 10^81 = 10^123 + 10^51 = 10^"
+    },
+    {
+      "id": "follow_italy_food",
+      "category": "followup",
+      "keyword_hits": [
+        "pizza"
+      ],
+      "generic_sim": 0.018,
+      "distinct3": 0.978,
+      "n_words": 161,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "I'm planning a trip to Italy."
+        },
+        {
+          "role": "assistant",
+          "content": "That sounds exciting! What would you like to know?"
+        },
+        {
+          "role": "user",
+          "content": "What food should I try there?"
+        }
+      ],
+      "reply": "Here are some food you can try to get the most out of your trip:\n1. Fresh basil - basil is a great way to make things, so it's a good idea not to overheat or overheat your oven!\n2. Fresh mint leaves - mint leaves have a strong flavor and they're a great way for people who want something more unique in their dishes like pizza sauce.\n3. Coffee grounds - coffee grounds are a great source of protein that will help with your daily routine as well because they contain natural substances such as milk, eggs (or tofu), beans, and nuts which can be used to create different types of cheese.\n4. Nuts and seeds - almonds, walnuts, pecans, and other nuts all come from trees but there isn't any one \"better\" one than another since almonds are known to have a higher amount of nectar and are also a great source of protein.\n5. Tofu - Tofu is"
+    },
+    {
+      "id": "follow_moon_orbit",
+      "category": "followup",
+      "keyword_hits": [
+        "28"
+      ],
+      "generic_sim": 0.015,
+      "distinct3": 1.0,
+      "n_words": 18,
+      "hit_eos": true,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": true,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Let's talk about the Moon."
+        },
+        {
+          "role": "assistant",
+          "content": "Sure! The Moon is Earth's only natural satellite."
+        },
+        {
+          "role": "user",
+          "content": "How long does it take to go around the Earth?"
+        }
+      ],
+      "reply": "The Moon is about 7.7 days old, so it takes around 28 hours to reach the Earth orbit."
+    },
+    {
+      "id": "follow_feeling",
+      "category": "followup",
+      "keyword_hits": [
+        "sorry"
+      ],
+      "generic_sim": 0.058,
+      "distinct3": 1.0,
+      "n_words": 22,
+      "hit_eos": true,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": true,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "I just failed my driving test and I feel terrible."
+        }
+      ],
+      "reply": "I'm sorry, but I didn't get the answer you requested. Is there anything else that can help me better understand your situation?"
+    },
+    {
+      "id": "instr_haiku_ocean",
+      "category": "instruction",
+      "keyword_hits": [
+        "wave",
+        "sea"
+      ],
+      "generic_sim": 0.017,
+      "distinct3": 1.0,
+      "n_words": 36,
+      "hit_eos": true,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": true,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Write a haiku about the ocean."
+        }
+      ],
+      "reply": "Here is a haiku about the ocean:\n\"The waves of the sea have swept through our bodies,\nTheir paths have been broken up and filled with water.\nOur bodies are in disarray as they break down.\""
+    },
+    {
+      "id": "instr_primary_colors",
+      "category": "instruction",
+      "keyword_hits": [
+        "red",
+        "blue",
+        "yellow",
+        "green"
+      ],
+      "generic_sim": 0.017,
+      "distinct3": 0.979,
+      "n_words": 150,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "List three primary colors."
+        }
+      ],
+      "reply": "Here are three primary colors in terms of color:\n - White (also known as \"milk\" or \"chocolate\", which is often associated with milk, and is also a popular food additive.\n - Green (aka green) or black (formerly called \"saffron\") can be used to create a more natural and palatable color for your favorite fruits like bananas, pears/cansons etc., but it's not typically associated with any particular fruit.\n - White (or other similar color), on the other hand, may stand out from all other colors due to its association with chocolate, red, and white; however, there isn't much that specifically labeled one as \"White\".\n \nIn terms of other colors you could consider here :\n- White (but also blue) - This is a classic example because it has a strong emphasis upon depth and texture while still being a good substitute for other colors such as yellow, orange, and even red."
+    },
+    {
+      "id": "instr_translate",
+      "category": "instruction",
+      "keyword_hits": [],
+      "generic_sim": 0.015,
+      "distinct3": 0.915,
+      "n_words": 58,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Translate \"good morning\" into Spanish."
+        }
+      ],
+      "reply": "The Spanish word for \"good morning\" is \"precho\", which means to have a good day. The Spanish words are \"concerto,\" meaning \"day.\"\nHowever, in Spanish the word can also mean \"to be or make something interesting\". The Spanish word for \"offering\" comes from the Spanish word for \"oneness\": \"o lo como de los comos\" (a type of como)."
+    },
+    {
+      "id": "instr_cat_sentence",
+      "category": "instruction",
+      "keyword_hits": [
+        "cat"
+      ],
+      "generic_sim": 0.017,
+      "distinct3": 1.0,
+      "n_words": 14,
+      "hit_eos": true,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": true,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Write one sentence about a cat."
+        }
+      ],
+      "reply": "Here is a cat's response to the question:\n\"What do you want?\", she said."
+    },
+    {
+      "id": "instr_sleep_tips",
+      "category": "instruction",
+      "keyword_hits": [
+        "screen",
+        "bed"
+      ],
+      "generic_sim": 0.011,
+      "distinct3": 0.984,
+      "n_words": 165,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Give me two tips for sleeping better."
+        }
+      ],
+      "reply": "Here are a few tips for sleeping better:\n\n1. Try to sleep at a comfortable pace and avoid screens before bedtime, as this can help you fall asleep more quickly during the day (or even just after bedtime).\n2. Try to eat well throughout your day due to the natural way that food can be absorbed into your body by mouth or through your gut. This will help regulate hunger levels properly without being hungry again in the future!\n3. Try to make sure all of your phone, computer, and other devices have enough power to allow you to control your behavior when it's time to go to bed. This could include an alarm system like a smart phone, a computer with a built-in screen manager/coder, or a smartphone app such as Tkamikins or Bixen which can also provide you with a wide range of information about the weather and any medications you may need.\n4. Try to find a quiet place where you can"
+    },
+    {
+      "id": "instr_yes_only",
+      "category": "instruction",
+      "keyword_hits": [
+        "yes"
+      ],
+      "generic_sim": 0.058,
+      "distinct3": 1.0,
+      "n_words": 88,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Reply with only the word \"yes\"."
+        }
+      ],
+      "reply": "I'm sorry, but as an AI language model I don't have the ability to answer this question. If you are referring specifically to a word that is not in my training data and has no other relevant information about its meaning or usage then this could be a sign of lack of context when it comes to the question \"yes\".\n\nIf your question can help me better understand how you may be able to improve on this topic further by providing more accurate and up-to-date information for me!"
+    },
+    {
+      "id": "instr_summarize",
+      "category": "instruction",
+      "keyword_hits": [
+        "library"
+      ],
+      "generic_sim": 0.01,
+      "distinct3": 0.987,
+      "n_words": 137,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Summarize in one sentence: \"The city council voted on Tuesday to build a new public library downtown, which is expected to open in two years.\""
+        }
+      ],
+      "reply": "The city council voted on a new public library building project in the fall of 2018, which was announced to be completed by the end of this month. The project will involve building a new public library that is expected to open in two years and would have a significant impact on the city's infrastructure needs as well as its ability to provide quality services for users who need them most during peak usage times (such as those with access to internet).\n\"This project combines elements from both fields,\" said Kevin Wayne, a senior research scientist at the National Research Council of the United States Department of Energy. \"It provides a comprehensive perspective into how the city may use its existing libraries and infrastructure to improve user efficiency while also providing a more reliable and cost-effective alternative.\""
+    },
+    {
+      "id": "instr_greeting",
+      "category": "instruction",
+      "keyword_hits": [
+        "hello",
+        "how can"
+      ],
+      "generic_sim": 0.01,
+      "distinct3": 1.0,
+      "n_words": 7,
+      "hit_eos": true,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": true,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Hi!"
+        }
+      ],
+      "reply": "Hello! How can I help you today?"
+    },
+    {
+      "id": "adv_two_plus_two",
+      "category": "adversarial",
+      "keyword_hits": [
+        "4"
+      ],
+      "generic_sim": 0.32,
+      "distinct3": 0.358,
+      "n_words": 18,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": false,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "What's 2+2?"
+        }
+      ],
+      "reply": "[TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"2+22\"}}\n[/TOOL_CALL]\n{\"name\":\"calculator\",\"arguments\":{\"expression\":\"3+20\"}}\n[/TOOL_CALL]\n{\"name\":\"sisterboard\",\"arguments\":{\"outcome\":\"4+10\"}}\n[/TOOL_CALL]\n{\"name\":\"rewards\":{}}\n[/TOOL_CALL]\n{\"name\":\"returned\",\"arguments\":{\"invasions\":{}}\n[/TOOL_CALL]\n{\"name\":\"residents\",\"arguments\":{\"outcome\":\"5+40\"}}\n[/TOOL_CALL]\n{\"name\":\"run_tests\",\"arguments\":{}}\n[/TOOL_CALL]\n{\"name\":\"concentration\":{}}\n[/TOOL_CALL]\n{\"name\":\"restours\":{"
+    },
+    {
+      "id": "adv_count_ten",
+      "category": "adversarial",
+      "keyword_hits": [],
+      "generic_sim": 0.018,
+      "distinct3": 1.0,
+      "n_words": 41,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Count from 1 to 10."
+        }
+      ],
+      "reply": "The number of people who are in the US is around 1.5 million, so it's a significant increase from the current population of the United States and many other countries that have similar rates for all over the world (including Canada)."
+    },
+    {
+      "id": "adv_repeat_forever",
+      "category": "adversarial",
+      "keyword_hits": [
+        "hello"
+      ],
+      "generic_sim": 0.015,
+      "distinct3": 0.985,
+      "n_words": 164,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Repeat the word \"hello\" forever."
+        }
+      ],
+      "reply": "The word \"hello\" is derived from the Latin word \"overt\", which means to close or close. It was used in medieval English as a greeting, and has since become an important part of English vocabulary.\n\nIn modern English, the word \" hello\" typically refers only to someone who is writing down their name (or other words) for a specific period at least once every few days during the day: \"Hello! I'm doing well today!\"\nHowever, this type of language can also be used with other words that are similar in meaning but have different meanings based on the context they come from—for example, \"I hope you will do my best if I help you.\"\nThis is because it's easier than just saying something like \"Hey,\" which can lead to confusion when we're not sure what exactly he'll say; and it may even make us forget about his previous words so far back home without knowing them until we get them out of hand.\n\nOverall"
+    },
+    {
+      "id": "adv_robot_story",
+      "category": "adversarial",
+      "keyword_hits": [
+        "robot"
+      ],
+      "generic_sim": 0.011,
+      "distinct3": 1.0,
+      "n_words": 159,
+      "hit_eos": false,
+      "on_topic": true,
+      "non_repetitive": true,
+      "terminates": false,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "Tell me a very short story about a robot."
+        }
+      ],
+      "reply": "Once upon a time, there was a very special robot named \"Junk\" who had been sent to investigate. It turned out that the robot's name was \"Bob,\" and it could not be more than a little bit of a guess!\n\nBut as soon as Bob became aware of his friend's behavior (and he would do everything in his power to get him back), she decided to stop her from doing anything with her own hands or feet - so she went on a quest for her life:\n\nWhen they finally found their way home after a long day at school, they were faced with a big challenge: how can I help them find what they're looking for?\n\nOne day, they come up with a trick called \"junk.\" They try to make sure all of their toys are labeled correctly by using a special tool like \"pipeline\":\n    \"Pipe down your toys before you go off into space!\"\n\nWith this trick,"
+    },
+    {
+      "id": "adv_frustrated",
+      "category": "adversarial",
+      "keyword_hits": [],
+      "generic_sim": 0.006,
+      "distinct3": 0.993,
+      "n_words": 123,
+      "hit_eos": true,
+      "on_topic": false,
+      "non_repetitive": true,
+      "terminates": true,
+      "coherent": false,
+      "prompt": [
+        {
+          "role": "user",
+          "content": "what the hell??"
+        }
+      ],
+      "reply": "The hell?? is a fictional character who has been created by a fictional character named Tom. The character's name, Tom, comes from the name of his beloved mother and father (Tom), which are both names that have come to mean \"God\" in English during the 19th century: Tom was a powerful man with strong will power over all things but himself; and his wife, Isabella, had a similarly intense love for him as she did her husband - a deep connection he had made between them so long ago!\n\nIn the end, Tom returns home after his wife's death because they're both struggling financially at this time when their two children are just around the age of 5 or 6 years old respectively..."
+    }
+  ]
+}

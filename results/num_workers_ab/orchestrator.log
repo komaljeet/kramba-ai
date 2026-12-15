@@ -1,0 +1,34 @@
+=== starting w4 (num-workers=4) ===
+=== finished w4 ===
+=== starting w2 (num-workers=2) ===
+=== finished w2 ===
+
+==================== SUMMARY ====================
+--- w4 ---
+peak total python.exe working set: 2 MB
+  Step      4 (epoch 0)  |  Loss: 11.2387  |  PPL: 76015.41  |  LR: 0.000120  |  0.1 steps/s (1858 tok/s)  |  VRAM: 3.72/4.91 GB
+  Step      5 (epoch 0)  |  Loss: 11.2395  |  PPL: 76079.30  |  LR: 0.000160  |  0.1 steps/s (1858 tok/s)  |  VRAM: 3.72/4.91 GB
+  Step      6 (epoch 0)  |  Loss: 11.2351  |  PPL: 75742.74  |  LR: 0.000200  |  0.1 steps/s (1858 tok/s)  |  VRAM: 3.72/4.91 GB
+  Step      7 (epoch 0)  |  Loss: 11.2280  |  PPL: 75208.44  |  LR: 0.000240  |  0.1 steps/s (1855 tok/s)  |  VRAM: 3.72/4.91 GB
+  Step      8 (epoch 0)  |  Loss: 11.2383  |  PPL: 75982.94  |  LR: 0.000280  |  0.1 steps/s (1857 tok/s)  |  VRAM: 3.72/4.91 GB
+  Step      9 (epoch 0)  |  Loss: 11.2354  |  PPL: 75764.05  |  LR: 0.000320  |  0.1 steps/s (1857 tok/s)  |  VRAM: 3.72/4.91 GB
+  Step     10 (epoch 0)  |  Loss: 11.2278  |  PPL: 75190.23  |  LR: 0.000360  |  0.1 steps/s (1856 tok/s)  |  VRAM: 3.72/4.91 GB
+  Step     11 (epoch 0)  |  Loss: 11.2345  |  PPL: 75701.07  |  LR: 0.000400  |  0.1 steps/s (1845 tok/s)  |  VRAM: 3.72/4.91 GB
+  Step     12 (epoch 0)  |  Loss: 11.2319  |  PPL: 75499.06  |  LR: 0.000440  |  0.1 steps/s (1855 tok/s)  |  VRAM: 3.72/4.91 GB
+  Step     13 (epoch 0)  |  Loss: 11.2343  |  PPL: 75685.41  |  LR: 0.000480  |  0.1 steps/s (1854 tok/s)  |  VRAM: 3.72/4.91 GB
+  Step     14 (epoch 0)  |  Loss: 11.2273  |  PPL: 75155.53  |  LR: 0.000520  |  0.1 steps/s (1857 tok/s)  |  VRAM: 3.72/4.91 GB
+  Step     15 (epoch 0)  |  Loss: 11.2223  |  PPL: 74780.75  |  LR: 0.000560  |  0.1 steps/s (1858 tok/s)  |  VRAM: 3.72/4.91 GB
+--- w2 ---
+peak total python.exe working set: 2 MB
+  Step      4 (epoch 0)  |  Loss: 11.2341  |  PPL: 75669.31  |  LR: 0.000120  |  0.1 steps/s (1852 tok/s)  |  VRAM: 3.72/4.91 GB
+  Step      5 (epoch 0)  |  Loss: 11.2300  |  PPL: 75357.06  |  LR: 0.000160  |  0.1 steps/s (1852 tok/s)  |  VRAM: 3.72/4.91 GB
+  Step      6 (epoch 0)  |  Loss: 11.2349  |  PPL: 75729.38  |  LR: 0.000200  |  0.1 steps/s (1854 tok/s)  |  VRAM: 3.72/4.91 GB
+  Step      7 (epoch 0)  |  Loss: 11.2326  |  PPL: 75552.57  |  LR: 0.000240  |  0.1 steps/s (1849 tok/s)  |  VRAM: 3.72/4.91 GB
+  Step      8 (epoch 0)  |  Loss: 11.2256  |  PPL: 75024.55  |  LR: 0.000280  |  0.1 steps/s (1846 tok/s)  |  VRAM: 3.72/4.91 GB
+  Step      9 (epoch 0)  |  Loss: 11.2371  |  PPL: 75890.96  |  LR: 0.000320  |  0.1 steps/s (1849 tok/s)  |  VRAM: 3.72/4.91 GB
+  Step     10 (epoch 0)  |  Loss: 11.2162  |  PPL: 74323.66  |  LR: 0.000360  |  0.1 steps/s (1850 tok/s)  |  VRAM: 3.72/4.91 GB
+  Step     11 (epoch 0)  |  Loss: 11.2197  |  PPL: 74585.81  |  LR: 0.000400  |  0.1 steps/s (1845 tok/s)  |  VRAM: 3.72/4.91 GB
+  Step     12 (epoch 0)  |  Loss: 11.2327  |  PPL: 75561.00  |  LR: 0.000440  |  0.1 steps/s (1855 tok/s)  |  VRAM: 3.72/4.91 GB
+  Step     13 (epoch 0)  |  Loss: 11.2265  |  PPL: 75097.85  |  LR: 0.000480  |  0.1 steps/s (1855 tok/s)  |  VRAM: 3.72/4.91 GB
+  Step     14 (epoch 0)  |  Loss: 11.2122  |  PPL: 74025.14  |  LR: 0.000520  |  0.1 steps/s (1847 tok/s)  |  VRAM: 3.72/4.91 GB
+  Step     15 (epoch 0)  |  Loss: 11.2085  |  PPL: 73754.27  |  LR: 0.000560  |  0.1 steps/s (1849 tok/s)  |  VRAM: 3.72/4.91 GB

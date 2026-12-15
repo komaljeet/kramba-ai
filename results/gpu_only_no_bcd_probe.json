@@ -1,0 +1,72 @@
+[
+  {
+    "d_model": 512,
+    "num_layers": 24,
+    "n_heads": 16,
+    "returncode": 0,
+    "params_line": "Architecture: hvn-hybrid  |  total params: 89,018,289",
+    "tail": "----------------------------------------------------------------------\n  Step      1 (epoch 0)  |  Loss: 10.9513  |  PPL: 57027.79  |  LR: 0.000000  |  0.1 steps/s (424 tok/s)  |  VRAM: 1.31/1.56 GB\n    Per-source: FineWeb-Edu: 10.9513 (n=1)\n  \u23f1 Estimated 9.66s/step | ~96584s per checkpoint interval\n  [vram] peak 26% of card \u2014 under the 85% spill threshold\n  Step      2 (epoch 0)  |  Loss: 10.9547  |  PPL: 57222.17  |  LR: 0.000040  |  1.1 steps/s (4528 tok/s)  |  VRAM: 1.43/1.77 GB\n    Per-source: FineWeb-Edu: 10.9547 (n=1)\n  Step      3 (epoch 0)  |  Loss: 10.9411  |  PPL: 56449.46  |  LR: 0.000080  |  1.1 steps/s (4612 tok/s)  |  VRAM: 1.43/1.77 GB\n    Per-source: FineWeb-Edu: 10.9411 (n=1)\n\n======================================================================\nTRAINING COMPLETE\n======================================================================\n  Total steps:     3\n  Total time:       12.3s (0.2 min)\n  Avg time/step:    4.104s\n  Final checkpoint: checkpoints/gpu_only_probe_d512\\edge_conversational.pt\n  Training log:     checkpoints/gpu_only_probe_d512\\training_log.csv\n\u2713 Step 5 complete.\n"
+  },
+  {
+    "d_model": 768,
+    "num_layers": 24,
+    "n_heads": 24,
+    "returncode": 0,
+    "params_line": "Architecture: hvn-hybrid  |  total params: 180,823,393",
+    "tail": "----------------------------------------------------------------------\n  Step      1 (epoch 0)  |  Loss: 10.9690  |  PPL: 58047.06  |  LR: 0.000000  |  0.1 steps/s (428 tok/s)  |  VRAM: 2.53/2.82 GB\n    Per-source: FineWeb-Edu: 10.9690 (n=1)\n  \u23f1 Estimated 9.56s/step | ~95610s per checkpoint interval\n  [vram] peak 47% of card \u2014 under the 85% spill threshold\n  Step      2 (epoch 0)  |  Loss: 10.9928  |  PPL: 59445.38  |  LR: 0.000040  |  0.8 steps/s (3465 tok/s)  |  VRAM: 2.76/3.21 GB\n    Per-source: FineWeb-Edu: 10.9928 (n=1)\n  Step      3 (epoch 0)  |  Loss: 10.9733  |  PPL: 58297.38  |  LR: 0.000080  |  0.9 steps/s (3502 tok/s)  |  VRAM: 2.76/3.21 GB\n    Per-source: FineWeb-Edu: 10.9733 (n=1)\n\n======================================================================\nTRAINING COMPLETE\n======================================================================\n  Total steps:     3\n  Total time:       14.0s (0.2 min)\n  Avg time/step:    4.651s\n  Final checkpoint: checkpoints/gpu_only_probe_d768\\edge_conversational.pt\n  Training log:     checkpoints/gpu_only_probe_d768\\training_log.csv\n\u2713 Step 5 complete.\n"
+  },
+  {
+    "d_model": 896,
+    "num_layers": 24,
+    "n_heads": 28,
+    "returncode": 0,
+    "params_line": "Architecture: hvn-hybrid  |  total params: 238,556,217",
+    "tail": "----------------------------------------------------------------------\n  Step      1 (epoch 0)  |  Loss: 10.9978  |  PPL: 59741.82  |  LR: 0.000000  |  0.1 steps/s (424 tok/s)  |  VRAM: 3.28/3.68 GB\n    Per-source: FineWeb-Edu: 10.9978 (n=1)\n  \u23f1 Estimated 9.65s/step | ~96498s per checkpoint interval\n  [vram] peak 61% of card \u2014 under the 85% spill threshold\n  Step      2 (epoch 0)  |  Loss: 10.9745  |  PPL: 58366.80  |  LR: 0.000040  |  0.7 steps/s (2977 tok/s)  |  VRAM: 3.56/4.13 GB\n    Per-source: FineWeb-Edu: 10.9745 (n=1)\n  Step      3 (epoch 0)  |  Loss: 10.9935  |  PPL: 59483.48  |  LR: 0.000080  |  0.7 steps/s (2970 tok/s)  |  VRAM: 3.56/4.13 GB\n    Per-source: FineWeb-Edu: 10.9935 (n=1)\n\n======================================================================\nTRAINING COMPLETE\n======================================================================\n  Total steps:     3\n  Total time:       14.5s (0.2 min)\n  Avg time/step:    4.838s\n  Final checkpoint: checkpoints/gpu_only_probe_d896\\edge_conversational.pt\n  Training log:     checkpoints/gpu_only_probe_d896\\training_log.csv\n\u2713 Step 5 complete.\n"
+  },
+  {
+    "d_model": 1024,
+    "num_layers": 24,
+    "n_heads": 32,
+    "returncode": 0,
+    "params_line": "Architecture: hvn-hybrid  |  total params: 304,175,889",
+    "tail": "----------------------------------------------------------------------\n  Step      1 (epoch 0)  |  Loss: 11.0163  |  PPL: 60855.08  |  LR: 0.000000  |  0.1 steps/s (412 tok/s)  |  VRAM: 4.01/4.30 GB\n    Per-source: FineWeb-Edu: 11.0163 (n=1)\n  \u23f1 Estimated 9.93s/step | ~99316s per checkpoint interval\n  [vram] peak 72% of card \u2014 under the 85% spill threshold\n  Step      2 (epoch 0)  |  Loss: 11.0087  |  PPL: 60397.17  |  LR: 0.000040  |  0.6 steps/s (2523 tok/s)  |  VRAM: 4.37/4.94 GB\n    Per-source: FineWeb-Edu: 11.0087 (n=1)\n  Step      3 (epoch 0)  |  Loss: 11.0056  |  PPL: 60211.29  |  LR: 0.000080  |  0.6 steps/s (2524 tok/s)  |  VRAM: 4.37/4.94 GB\n    Per-source: FineWeb-Edu: 11.0056 (n=1)\n\n======================================================================\nTRAINING COMPLETE\n======================================================================\n  Total steps:     3\n  Total time:       16.4s (0.3 min)\n  Avg time/step:    5.456s\n  Final checkpoint: checkpoints/gpu_only_probe_d1024\\edge_conversational.pt\n  Training log:     checkpoints/gpu_only_probe_d1024\\training_log.csv\n\u2713 Step 5 complete.\n"
+  },
+  {
+    "d_model": 1536,
+    "num_layers": 24,
+    "n_heads": 48,
+    "returncode": 1,
+    "params_line": "Architecture: hvn-hybrid  |  total params: 645,523,057",
+    "spill_guard_tripped": true,
+    "peak_reserved_line": "peak reserved   8.97 GB (150% of the card)",
+    "tail": "        resume_state=resume_state,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"C:\\Users\\komal\\Documents\\Codes\\kramba-ai\\train_edge_conversational.py\", line 3698, in train\n    raise RuntimeError(_msg)\nRuntimeError: \n\nVRAM SPILL \u2014 refusing to continue (#163).\n\n  peak reserved   8.97 GB (150% of the card)\n  threshold       85%\n\nPast ~85% the driver silently spills to host RAM instead of raising, and steps get 4-15x slower with no error. The run would look alive and take months longer than planned.\n\n  Most common cause: batch size. hardware_scan() picks batch_size=4 regardless of model size, which is right at 512x12 and far too big at 1B. Measured at d=2048/24L seq 4096: batch 1 = 73% (fits), batch 2 = 118%, batch 4 = 182%.\n\n  Try:  --batch-size 1 --grad-accum 4   (same effective batch)\n\nAlso check --chunked-loss is on (saves ~1.8 GB at seq 4096) and --grad-checkpoint. Override with --max-vram-pct 0 only if you have measured that spilling is acceptable here."
+  },
+  {
+    "d_model": 1792,
+    "num_layers": 24,
+    "n_heads": 56,
+    "returncode": 1,
+    "params_line": "Architecture: hvn-hybrid  |  total params: 863,517,729",
+    "spill_guard_tripped": true,
+    "peak_reserved_line": "peak reserved   11.75 GB (196% of the card)",
+    "tail": "        resume_state=resume_state,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"C:\\Users\\komal\\Documents\\Codes\\kramba-ai\\train_edge_conversational.py\", line 3698, in train\n    raise RuntimeError(_msg)\nRuntimeError: \n\nVRAM SPILL \u2014 refusing to continue (#163).\n\n  peak reserved   11.75 GB (196% of the card)\n  threshold       85%\n\nPast ~85% the driver silently spills to host RAM instead of raising, and steps get 4-15x slower with no error. The run would look alive and take months longer than planned.\n\n  Most common cause: batch size. hardware_scan() picks batch_size=4 regardless of model size, which is right at 512x12 and far too big at 1B. Measured at d=2048/24L seq 4096: batch 1 = 73% (fits), batch 2 = 118%, batch 4 = 182%.\n\n  Try:  --batch-size 1 --grad-accum 4   (same effective batch)\n\nAlso check --chunked-loss is on (saves ~1.8 GB at seq 4096) and --grad-checkpoint. Override with --max-vram-pct 0 only if you have measured that spilling is acceptable here."
+  },
+  {
+    "d_model": 1920,
+    "num_layers": 24,
+    "n_heads": 60,
+    "returncode": 1,
+    "params_line": "Architecture: hvn-hybrid  |  total params: 984,345,337",
+    "oom": true,
+    "tail": "        ^^^^^^^^^^^^\n    ...<7 lines>...\n        resume_state=resume_state,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"C:\\Users\\komal\\Documents\\Codes\\kramba-ai\\train_edge_conversational.py\", line 3565, in train\n    optimizer.step()\n    ~~~~~~~~~~~~~~^^\n  File \"C:\\Users\\komal\\Documents\\Codes\\kramba-ai\\.venv\\Lib\\site-packages\\torch\\optim\\lr_scheduler.py\", line 166, in wrapper\n    return func.__get__(opt, opt.__class__)(*args, **kwargs)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\komal\\Documents\\Codes\\kramba-ai\\.venv\\Lib\\site-packages\\torch\\optim\\optimizer.py\", line 535, in wrapper\n    out = func(*args, **kwargs)\n  File \"C:\\Users\\komal\\Documents\\Codes\\kramba-ai\\.venv\\Lib\\site-packages\\torch\\utils\\_contextlib.py\", line 124, in decorate_context\n    return func(*args, **kwargs)\n  File \"C:\\Users\\komal\\Documents\\Codes\\kramba-ai\\hvn\\optimizers.py\", line 160, in step\n    denom = (exp_avg_sq.sqrt() / (bias2 ** 0.5)).add_(eps)\n             ~~~~~~~~~~~~~~~^^\ntorch.OutOfMemoryError: CUDA out of memory. Tried to allocate 370.00 MiB. GPU 0 has a total capacity of 6.00 GiB of which 0 bytes is free. Of the allocated memory 11.52 GiB is allocated by PyTorch, and 854.75 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)"
+  },
+  {
+    "d_model": 2048,
+    "num_layers": 24,
+    "n_heads": 64,
+    "returncode": 1,
+    "params_line": "Architecture: hvn-hybrid  |  total params: 1,113,059,793",
+    "oom": true,
+    "tail": "        ^^^^^^^^^^^^\n    ...<7 lines>...\n        resume_state=resume_state,\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^\n    )\n    ^\n  File \"C:\\Users\\komal\\Documents\\Codes\\kramba-ai\\train_edge_conversational.py\", line 3565, in train\n    optimizer.step()\n    ~~~~~~~~~~~~~~^^\n  File \"C:\\Users\\komal\\Documents\\Codes\\kramba-ai\\.venv\\Lib\\site-packages\\torch\\optim\\lr_scheduler.py\", line 166, in wrapper\n    return func.__get__(opt, opt.__class__)(*args, **kwargs)\n           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"C:\\Users\\komal\\Documents\\Codes\\kramba-ai\\.venv\\Lib\\site-packages\\torch\\optim\\optimizer.py\", line 535, in wrapper\n    out = func(*args, **kwargs)\n  File \"C:\\Users\\komal\\Documents\\Codes\\kramba-ai\\.venv\\Lib\\site-packages\\torch\\utils\\_contextlib.py\", line 124, in decorate_context\n    return func(*args, **kwargs)\n  File \"C:\\Users\\komal\\Documents\\Codes\\kramba-ai\\hvn\\optimizers.py\", line 152, in step\n    state[\"exp_avg\"] = torch.zeros_like(p)\n                       ~~~~~~~~~~~~~~~~^^^\ntorch.OutOfMemoryError: CUDA out of memory. Tried to allocate 394.00 MiB. GPU 0 has a total capacity of 6.00 GiB of which 0 bytes is free. Of the allocated memory 12.12 GiB is allocated by PyTorch, and 136.69 MiB is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)"
+  }
+]

@@ -1,0 +1,209 @@
+{
+  "config": {
+    "arms": [
+      "full",
+      "bcd_balanced",
+      "bcd_balanced_local"
+    ],
+    "steps": 30,
+    "steps_per_block": 5,
+    "warmup_steps": 100,
+    "eval_every": 10,
+    "batch_size": 4,
+    "seq_len": 512,
+    "d_model": 1024,
+    "num_layers": 16,
+    "attn_layers": [
+      4,
+      12
+    ],
+    "n_heads": 32,
+    "muon_lr": 0.02,
+    "aux_lr": 0.0003,
+    "weight_decay": 0.01,
+    "probe_batches": 16,
+    "data_dir": "data_cache",
+    "seed": 7,
+    "tokenizer": "gpt2",
+    "out": "results/local_loss/smoke.json",
+    "vocab_size": 50257
+  },
+  "forward_to_diff": 0.0,
+  "arms": {
+    "full": {
+      "arm": "full",
+      "partition": null,
+      "local": false,
+      "blocks": [],
+      "final_heldout_loss": 9.209903061389923,
+      "final_ppl": 9995.627850200777,
+      "train_sec": 45.119056701660156,
+      "median_step_sec_by_block": {
+        "all": 1.4266486167907715
+      },
+      "copy": {
+        "first_half": 0.0,
+        "repeat": 0.0
+      },
+      "peak_allocated_gib": 6.170794486999512,
+      "unmoved_params": [],
+      "trajectory": [
+        {
+          "step": 0,
+          "train_sec": 0.0,
+          "heldout_loss": 10.991054713726044
+        },
+        {
+          "step": 10,
+          "train_sec": 14.841115474700928,
+          "heldout_loss": 10.791465044021606
+        },
+        {
+          "step": 20,
+          "train_sec": 29.97977066040039,
+          "heldout_loss": 10.147603690624237
+        },
+        {
+          "step": 30,
+          "train_sec": 45.119056701660156,
+          "heldout_loss": 9.209903061389923
+        }
+      ]
+    },
+    "bcd_balanced": {
+      "arm": "bcd_balanced",
+      "partition": "balanced",
+      "local": false,
+      "blocks": [
+        [
+          "token_embedding",
+          51463168
+        ],
+        [
+          "blocks.0+blocks.1+blocks.2+blocks.3",
+          42123392
+        ],
+        [
+          "blocks.4+blocks.5+blocks.6+blocks.7",
+          42083424
+        ],
+        [
+          "blocks.8+blocks.9+blocks.10+blocks.11",
+          42123392
+        ],
+        [
+          "blocks.12+blocks.13+blocks.14+blocks.15+final_norm+decoder",
+          42135729
+        ]
+      ],
+      "final_heldout_loss": 10.695326328277588,
+      "final_ppl": 44149.03410770384,
+      "train_sec": 8.555307388305664,
+      "median_step_sec_by_block": {
+        "token_embedding": 0.2832980155944824,
+        "blocks.0+blocks.1+blocks.2+blocks.3": 0.329662561416626,
+        "blocks.4+blocks.5+blocks.6+blocks.7": 0.2970764636993408,
+        "blocks.8+blocks.9+blocks.10+blocks.11": 0.27431201934814453,
+        "blocks.12+blocks.13+blocks.14+blocks.15+final_norm+decoder": 0.24310064315795898
+      },
+      "copy": {
+        "first_half": 0.0,
+        "repeat": 0.00024606299212598425
+      },
+      "peak_allocated_gib": 4.815761566162109,
+      "unmoved_params": [],
+      "trajectory": [
+        {
+          "step": 0,
+          "train_sec": 0.0,
+          "heldout_loss": 10.991054713726044
+        },
+        {
+          "step": 10,
+          "train_sec": 3.0666232109069824,
+          "heldout_loss": 10.951224565505981
+        },
+        {
+          "step": 20,
+          "train_sec": 5.923780679702759,
+          "heldout_loss": 10.857388198375702
+        },
+        {
+          "step": 30,
+          "train_sec": 8.555307388305664,
+          "heldout_loss": 10.695326328277588
+        }
+      ]
+    },
+    "bcd_balanced_local": {
+      "arm": "bcd_balanced_local",
+      "partition": "balanced",
+      "local": true,
+      "blocks": [
+        [
+          "token_embedding",
+          51463168
+        ],
+        [
+          "blocks.0+blocks.1+blocks.2+blocks.3",
+          42123392
+        ],
+        [
+          "blocks.4+blocks.5+blocks.6+blocks.7",
+          42083424
+        ],
+        [
+          "blocks.8+blocks.9+blocks.10+blocks.11",
+          42123392
+        ],
+        [
+          "blocks.12+blocks.13+blocks.14+blocks.15+final_norm+decoder",
+          42135729
+        ]
+      ],
+      "final_heldout_loss": 10.723823845386505,
+      "final_ppl": 45425.270375952554,
+      "train_sec": 7.1625049114227295,
+      "median_step_sec_by_block": {
+        "token_embedding": 0.2816309928894043,
+        "blocks.0+blocks.1+blocks.2+blocks.3": 0.18940162658691406,
+        "blocks.4+blocks.5+blocks.6+blocks.7": 0.20451855659484863,
+        "blocks.8+blocks.9+blocks.10+blocks.11": 0.22920775413513184,
+        "blocks.12+blocks.13+blocks.14+blocks.15+final_norm+decoder": 0.24531912803649902
+      },
+      "copy": {
+        "first_half": 0.0,
+        "repeat": 0.0
+      },
+      "peak_allocated_gib": 4.815761566162109,
+      "unmoved_params": [],
+      "trajectory": [
+        {
+          "step": 0,
+          "train_sec": 0.0,
+          "heldout_loss": 10.991054713726044
+        },
+        {
+          "step": 10,
+          "train_sec": 2.3609893321990967,
+          "heldout_loss": 10.963750660419464
+        },
+        {
+          "step": 20,
+          "train_sec": 4.5284504890441895,
+          "heldout_loss": 10.885249972343445
+        },
+        {
+          "step": 30,
+          "train_sec": 7.1625049114227295,
+          "heldout_loss": 10.723823845386505
+        }
+      ]
+    }
+  },
+  "verdict": [
+    "equal tokens: local +0.0285 nats vs bcd_balanced (0.84x the train time)",
+    "equal train time (0.1 min): local -0.0573 nats vs bcd_balanced",
+    "copy test VOID: full arm only 0.000 on the repeat vs 0.000 first half"
+  ]
+}
